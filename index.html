@@ -715,7 +715,7 @@ function openFichaPreview(){
         </div>
         <div class="ficha-act-title">Actuación:</div>
         <div class="ficha-act-frame">
-          <div>${esc(r.actuacion)}</div>
+          <div style="text-align:justify;white-space:pre-line">${esc(r.actuacion)}</div>
           ${filBox}
         </div>
         ${r.hx?'<div style="margin-top:6px;font-weight:800;font-size:12px">☑ GENERA HORAS EXTRAS</div>':''}
@@ -751,6 +751,7 @@ async function newPDF(){
     setLineWidth(w){st.lw=w;return d},
     setLineDashPattern(a){st.dash=(a||[]).map(v=>v*PT);return d},
     addPage(){page=pdf.addPage([W,H]);return d},
+    getTextWidth(t){return wMM(t)},
     splitTextToSize(text,maxW){
       const out=[];
       String(text==null?'':text).split(/\r?\n/).forEach(par=>{
@@ -913,13 +914,15 @@ function drawServicioFicha(doc, r, x, y, w, h, fichaNum, totalFichas){
     doc.setFont('helvetica','normal');
     doc.setFontSize(8.8);
     doc.setTextColor(15,23,42);
-    const actLines=doc.splitTextToSize(String(r.actuacion||''), innerW-5);
+    const actLines=lineasJust(doc,r.actuacion,innerW-5);
     const maxLines=Math.max(1, Math.floor((frameH-4)/3.8));
     const shown=actLines.slice(0,maxLines);
     if(actLines.length>maxLines){
-      shown[maxLines-1]=shown[maxLines-1].replace(/.{0,3}$/,'...');
+      shown[maxLines-1]={t:shown[maxLines-1].t.replace(/.{0,3}$/,'...'),fin:true};
     }
-    doc.text(shown, innerX+2.5, frameTop+4);
+    // mismo interlineado que antes (jsPDF usa 1,15 × tamaño de letra)
+    const lhA=8.8*1.15*25.4/72;
+    shown.forEach((o,i)=>lineaJust(doc,o,innerX+2.5,frameTop+4+i*lhA,innerW-5));
   }else{
     const presets=[
       {aSz:8.4, fSz:7.4, lh:3.45, top:3.8, sep:3.2},
@@ -931,7 +934,7 @@ function drawServicioFicha(doc, r, x, y, w, h, fichaNum, totalFichas){
     for(const pr of presets){
       doc.setFont('helvetica','normal');
       doc.setFontSize(pr.aSz);
-      const aL=doc.splitTextToSize(String(r.actuacion||''), innerW-5);
+      const aL=lineasJust(doc,r.actuacion,innerW-5);
       doc.setFontSize(pr.fSz);
       const fL=[];
       fils.forEach((item,i)=>fL.push(...doc.splitTextToSize(formatFiliadoTexto(item,i), innerW-5)));
@@ -948,7 +951,7 @@ function drawServicioFicha(doc, r, x, y, w, h, fichaNum, totalFichas){
     doc.setTextColor(15,23,42);
     for(let i=0;i<aLines.length;i++){
       if(ty>maxY)break;
-      doc.text(aLines[i], innerX+2.5, ty);
+      lineaJust(doc,aLines[i],innerX+2.5,ty,innerW-5);
       ty+=p.lh;
     }
 
@@ -977,6 +980,18 @@ function drawServicioFicha(doc, r, x, y, w, h, fichaNum, totalFichas){
   }
 }
 
+/* Texto justificado en el PDF: se reparten los espacios en cada línea salvo la última de cada párrafo */
+function lineasJust(doc,texto,w){const out=[];
+  String(texto||'').split(/\r?\n/).forEach(par=>{const L=doc.splitTextToSize(par,w);if(!L.length)L.push('');L.forEach((t,i)=>out.push({t:String(t).replace(/\s+$/,''),fin:i===L.length-1}))});
+  return out}
+const anchoTxt=(doc,t)=>doc.getTextWidth?doc.getTextWidth(t):doc.getStringUnitWidth(t)*doc.internal.getFontSize()/doc.internal.scaleFactor;
+function lineaJust(doc,o,x,y,w){
+  const pal=o.t.split(/ +/).filter(Boolean);
+  if(o.fin||pal.length<2){doc.text(o.t,x,y);return}
+  const anchos=pal.map(p=>anchoTxt(doc,p)),total=anchos.reduce((a,b)=>a+b,0),hueco=(w-total)/(pal.length-1);
+  if(hueco>anchoTxt(doc,' ')*4){doc.text(o.t,x,y);return}   // línea con muy pocas palabras: mejor sin estirar
+  let cx=x;pal.forEach((p,i)=>{doc.text(p,cx,y);cx+=anchos[i]+hueco});
+}
 function drawHorasExtras(doc,r,x,y,w,h){
   if(!r.hx)return;
   const pad=4,bx=x+pad,by=y+h-pad-4.1;
