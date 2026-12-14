@@ -232,13 +232,30 @@ td.nw{white-space:nowrap}
   padding:0 6px;
 }
 
+/* Grupo: partes compartidos */
+input[type=checkbox]{width:auto}
+#grpBtn{margin-left:8px;white-space:nowrap}
+@media(max-width:520px){#clock{font-size:11px}#grpBtn{padding:6px 8px}}
+#grpBtn.on{border-color:var(--ok);color:var(--ok)}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
+.seg2 button{border:0;border-radius:0;background:transparent;min-height:36px;padding:6px 12px;font-size:13px}
+.seg2 button.on{background:var(--ac);color:#fff}
+th.ck,td.ck{width:34px;padding-right:0}
+input.ck{width:20px;height:20px;margin:0;accent-color:var(--ac)}
+.autor{display:block;color:var(--mut);font-size:11px;font-weight:400;margin-top:2px}
+.imp{display:inline-block;margin-top:3px;font-size:11px;color:var(--ok)}
+.gtxt{color:var(--mut);font-size:12.5px;margin:6px 0 0;line-height:1.45}
+.chk{display:flex!important;gap:8px;align-items:center;color:var(--tx)!important;font-weight:500!important;font-size:14px!important;margin-top:12px!important}
+#gEstado{font-size:13px;margin-top:10px;min-height:18px}
+#grpModal .box{max-width:440px;max-height:calc(100vh - 32px);overflow-y:auto}
+#grpModal summary{color:var(--mut);font-size:12px;margin-top:10px;cursor:pointer}
 @media(max-width:900px){
   .layout{grid-template-columns:1fr;gap:14px;padding:12px}
   header{padding-left:12px;padding-right:12px}
   .ficha-grid,.ficha-grid-2{grid-template-columns:1fr}
 }
 @media print{
-  header,.form,.bar,td.act,th.act{display:none!important}
+  header,.form,.bar,td.act,th.act,td.ck,th.ck{display:none!important}
   body{background:#fff;color:#000}
   .card{border:0}
   th,td{color:#000;border:1px solid #333}
@@ -250,7 +267,7 @@ td.nw{white-space:nowrap}
 <body>
 <header>
   <div><h1 style="display:inline">Parte Operativo Valencia</h1><span class="tag">TURNO: NOCHE</span></div>
-  <div id="clock"></div>
+  <div style="display:flex;align-items:center"><div id="clock"></div><button type="button" class="sm" id="grpBtn">👥 Grupo</button></div>
 </header>
 
 <div class="layout">
@@ -317,6 +334,11 @@ td.nw{white-space:nowrap}
       <select id="fu"><option value="">Todas las unidades</option></select>
       <span id="count" style="color:var(--mut);font-size:13px"></span>
     </div>
+    <div class="bar" id="modoBar" style="margin-top:10px;display:none">
+      <div class="seg2" id="modoSeg"><button type="button" data-m="local">📱 Este móvil</button><button type="button" data-m="grupo">👥 Todo el grupo</button></div>
+      <button type="button" class="sm" id="gRef" style="flex:none">↻ Actualizar</button>
+      <span id="gInfo" style="color:var(--mut);font-size:12px"></span>
+    </div>
     <div class="bar" style="margin-top:10px">
       <button class="pri" id="pdf">Exportar PDF</button>
       <button id="vistaFicha">Vista ficha / Imprimir</button>
@@ -326,11 +348,12 @@ td.nw{white-space:nowrap}
       <button id="sendWa">Enviar por WhatsApp</button>
       <button id="sendMail">Enviar por correo</button>
       <button id="print">Imprimir</button>
+      <button id="marcarImp" style="display:none">🖨 Marcar impresos</button>
       <button class="dan" id="clearAll" style="margin-left:auto">Vaciar turno</button>
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Fecha</th><th>Unidad</th><th>Indicativos</th><th>Hora</th><th>Lugar</th><th>SIRE</th><th>Actuación</th><th class="act"></th></tr></thead>
+        <thead><tr><th class="ck"><input type="checkbox" class="ck" id="ckAll" title="Seleccionar todos"></th><th>Fecha</th><th>Unidad</th><th>Indicativos</th><th>Hora</th><th>Lugar</th><th>SIRE</th><th>Actuación</th><th class="act"></th></tr></thead>
         <tbody id="tb"></tbody>
       </table>
     </div>
@@ -366,6 +389,24 @@ td.nw{white-space:nowrap}
   <textarea id="txtArea" rows="10" readonly style="width:100%"></textarea>
   <div class="row" style="margin-top:10px"><button type="button" class="pri" id="txtCopy">Copiar</button><button type="button" id="txtClose">Cerrar</button></div>
 </div></div>
+<div id="grpModal" class="modal"><div class="box">
+  <h3 style="margin:0 0 4px">👥 Partes compartidos</h3>
+  <p class="gtxt">Cada parte se <b>cifra en tu móvil</b> con la clave del grupo antes de salir. El servidor solo guarda datos ilegibles y los <b>borra solo a los 7 días</b>. Cualquiera del grupo puede ver, exportar e imprimir los partes de todos.</p>
+  <label for="gAutor">Tu nombre o indicativo (lo verán los demás)</label>
+  <input id="gAutor" placeholder="Ej.: 21.024" autocomplete="off">
+  <label for="gClave">Clave del grupo</label>
+  <div class="row"><input id="gClave" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="La misma para todos"><button type="button" class="fit sm" id="gVer">Ver</button></div>
+  <div class="row" style="margin-top:6px"><button type="button" class="sm" id="gGen">Generar clave nueva</button><button type="button" class="sm" id="gCopiar">Copiar clave</button></div>
+  <p class="gtxt">Todos tenéis que poner <b>exactamente la misma clave</b>. Pásala en persona o por un chat privado. Si se pierde, nadie, ni siquiera el servidor, puede recuperar los partes.</p>
+  <details><summary>Servidor</summary><input id="gUrl" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:6px"></details>
+  <label class="chk"><input type="checkbox" id="gSubir" checked> Subir también mis partes de los últimos 7 días</label>
+  <div id="gEstado"></div>
+  <div class="row" style="margin-top:12px;flex-wrap:wrap">
+    <button type="button" class="dan" id="gSalir">Salir del grupo</button>
+    <button type="button" id="gCerrar">Cerrar</button>
+    <button type="button" class="pri" id="gGuardar">Guardar y conectar</button>
+  </div>
+</div></div>
 <div id="toast"></div>
 
 <script>
@@ -374,11 +415,11 @@ const INDS=["29.860","29.845","21.583","21.056","21.024","22.957","21.125"];
 let CALLES=["Avinguda de Jesús Morante Borràs", "Carrer d'Empar", "Carrer d'Empar Guillem", "Carrer d'En Vicent Gallart", "Carrer d'En Vicent Guillot (Tio Bola)", "Carrer d'Escalante", "Carrer d'Espadà", "Carrer d'Eugènia Viñes", "Carrer d'Omet", "Carrer d'Otumba", "Carrer de Begís", "Carrer de Benassal", "Carrer de Carles Ros", "Carrer de Caudiel", "Carrer de Francesc Baldomà", "Carrer de Francesc Cubells", "Carrer de Francesc Miralles", "Carrer de Josep Benlliure", "Carrer de José Ballester Gozalvo", "Carrer de Lluís Despuig", "Carrer de Marià Cuber", "Carrer de Montanejos", "Carrer de Montant", "Carrer de Museros", "Carrer de Navaixes", "Carrer de Pilar Hernández", "Carrer de Sant Pasqual", "Carrer de Sant Pere", "Carrer de Torreblanca", "Carrer de Vicent Brull", "Carrer de Xulilla", "Carrer de l'Abadia del Rosari", "Carrer de l'Alegria", "Carrer de l'Arquitecte Guastavino", "Carrer de l'Església del Rosari", "Carrer de l'Historiador Coloma", "Carrer de la Barraca", "Carrer de la Font Podrida", "Carrer de la Mare de Déu del Sufragi", "Carrer de la Reina", "Carrer de la Soneja", "Carrer de les Cases de Lanuza", "Carrer de les Columbretes", "Carrer de les Flors", "Carrer del Bloc dels Portuaris", "Carrer del Cura Planelles", "Carrer del Doctor Josep Juan Dòmine", "Carrer del Doctor Lluch", "Carrer del Doctor Marcos Sopena", "Carrer del Forn del Cabanyal", "Carrer del Marí Sirera", "Carrer del Mediterrani", "Carrer del Pare Lluís Navarro", "Carrer del Pintor Ferrandis", "Carrer del Progrés", "Carrer del Riu Sil", "Carrer del Riuet", "Carrer del Rosari", "Carrer del Sol", "Carrer del Teatre de la Marina", "Carrer dels Pescadors", "Carrer dels Àngels", "Passeig Marítim", "Passeig de Neptú", "Plaça de Calabuig", "Plaça de Joan Antoni Benlliure", "Plaça de la Mare de Déu de Vallivana", "Plaça de la Mare de Déu del Castell", "Plaça de la Setmana Santa Marinera", "Plaça de les Hores", "Plaça del Rosari", "Plaça dels Homes de la Mar", "Avinguda de la Malva-rosa", "Carrer del Doctor Álvaro López", "Carrer d'Agustí Alaman i Rodrigo", "Carrer d'Alcossebre", "Carrer d'Antonio Ponz", "Carrer d'Arnau de Vilanova", "Carrer d'Isabel de Villena", "Carrer d'Oset", "Carrer de Berenguer Montoliu", "Carrer de Bolbait", "Carrer de Cavite", "Carrer de Cristòfol Llorens", "Carrer de Fuerteventura", "Carrer de Gran Canària", "Carrer de Guillem Escrivà", "Carrer de Joan Genovés", "Carrer de Joan Soriano i Esteve", "Carrer de Lanzarote", "Carrer de Las Palmas", "Carrer de Maria Carbonell", "Carrer de Mendizábal", "Carrer de Sant Joan de Déu", "Carrer de Sant Rafael", "Carrer de Vicent la Roda", "Carrer de l'Enginyer Fausto Elío", "Carrer de l'Enginyer Manuel Maese", "Carrer de l'Illa de Hierro", "Carrer de la Font d'en Carròs", "Carrer de la Gomera", "Carrer de la Remunta", "Carrer de la Séquia de la Cadena", "Carrer del Beat Juan Grande", "Carrer del Pare Antón Martín", "Carrer del Pare Pedro Velasco", "Carrer del Riu Jiloca", "Carrer del Riu Pisuerga", "Carrer del Riu Tajo", "Carrer del Teide", "Plaça de l'Orotava", "Plaça del Cronista Francesc Momblanch", "Plaça del Llibertador Simón Bolívar", "Carrer d'Antoni Joan", "Carrer d'Empar Ballester", "Carrer d'Esteve Ballester", "Carrer de Beniopa", "Carrer de Benissoda", "Carrer de Felip Vives de Canyamars", "Carrer de Felip de Gauna", "Carrer de Jaime Villanueva", "Carrer de Josep Ballester", "Carrer de José María Haro", "Carrer de Lucio del Valle", "Carrer de Manuela Estellés", "Carrer de Massanassa", "Carrer de Ramon de Rocafull", "Carrer de Vicent Ballester", "Carrer de Yáñez de la Almedina", "Carrer de l'Actor Mauri", "Carrer de l'Enginyer Rafael Janini", "Carrer de l'Imatger Bussi", "Carrer del Comte d'Alaquàs", "Carrer del Comte d'Almenara", "Carrer del Comte de Melito", "Carrer del Marqués de Guadalest", "Carrer del Marí Blas de Lezo", "Carrer del Pintor Dalmau", "Carrer del Pintor Parra", "Plaça Carola Reig Salvà", "Plaça José María Orense", "Plaça Mestre Ripoll", "Plaça Pintor Anglada", "Avinguda de Jesús Morante Borràs", "Avinguda de Manuel Soto", "Avinguda de la Ronda de Natzaret", "Carrer d'Alberto García Esteve", "Carrer d'Amalio Gimeno", "Carrer d'Estivella", "Carrer d'Ignacio Zuloaga", "Carrer d'Isabel Nebrada", "Carrer d'Algemesí", "Carrer de Baix de la Mar", "Carrer de Dalt de la Mar", "Carrer de Bernabé García", "Carrer de Carlos Pau Español", "Carrer de Fernando Morais de la Horra", "Carrer de Fontilles", "Carrer de Francisco Falcons", "Carrer de Fuenterrobles", "Carrer de Jacinta Gil Roncales", "Carrer de Joan Castaño Caparrós", "Carrer de Josep Soler Carnicer", "Carrer de José Manaut Viglietti", "Carrer de Juan Gil Albert", "Carrer de Luis Simarro", "Carrer de Manuel Andrés", "Carrer de Manuel Carboneres", "Carrer de Margarita Salas", "Carrer de Martínez Bàguena", "Carrer de María Moliner", "Carrer de Moraira", "Carrer de Santa Pola", "Carrer de Stella Maris", "Carrer de Suïssa", "Carrer de Tabarca", "Carrer de l'Estacioneta", "Carrer del Castell de Pop", "Carrer del Coll de Rates", "Carrer del Guitarrista Tárrega", "Carrer del Mascarat", "Carrer del Poeta Sanmartín i Aguirre", "Carrer del Parc de Natzaret", "Carrer de la Mare de Déu de Loreto", "Carrer de la Mare de Déu dels Reis", "Carrer de Sant Francesc de Paula", "Carrer del Sec", "Carrer de Vicent Aguilera Cerni", "Carrer de la Punta al Mar", "Carrer de l'Alqueria del Favero", "Carrer de l'Espoló de Cantarranes", "Carrer de Canalejas", "Carrer d'Ernesto Anastasio", "Carrer de Francisco Baldomà", "Carrer de José Aguirre", "Carrer del Canonge Rocafull", "Carrer de la Navardera", "Carrer del Pare Porta", "Carrer del Bello", "Carrer de Juan Bautista Llovera", "Carrer de Vidal de Blanes", "Carrer de Méndez Núñez", "Carrer de Juan Verdeguer", "Carrer del Doctor Josep Joan Dòmine", "Avinguda del Port", "Avinguda de l'Enginyer Manuel Soto", "Avinguda dels Tarongers", "Carrer de la Marina", "Carrer de les Drassanes", "Carrer dels Cocoters", "Carrer de les Moreres", "Carrer de Vilanova i Piera", "Carrer Major de Natzaret", "Carrer de Jarafuel", "Carrer del Riu Cènia", "Carrer del Riu Odiel", "Carrer de la Macarena", "Carrer de Jesús Nazareno", "Carrer de Cura Monzó", "Carrer de l'Ifach", "Carrer de José Luis Hidalgo", "Carrer de Peregrín Casanova", "Carrer del Camí de la Punta al Mar", "Carrer de Pere de València", "Carrer de la Creu del Canyamelar", "Carrer de la Llibertat", "Carrer de la Mediterrània", "Carrer de la Reina Na Germana", "Carrer de la Serradora", "Carrer de Francesc Eiximenis", "Carrer de Francesc de Bellvís", "Carrer de l'Arquebisbe Company", "Carrer de la Floresta", "Carrer de la Font de Sant Lluís", "Carrer de l'Escultor Alfons Gabino", "Carrer del Pare Tomàs de Montañana", "Carrer de la Creu", "Carrer de la Llum", "Carrer de Sant Joan", "Carrer de Sant Roc", "Carrer de Sant Vicent", "Carrer de la Pau", "Carrer de la Unió", "Carrer del Pintor Maella", "Carrer de l'Escultor Piquer", "Carrer del Riu Xúquer", "Carrer del Riu Segura", "Carrer del Riu Cervol", "Carrer del Riu Ebre", "Carrer del Riu Túria", "Carrer de la Sèquia de l'Or", "Carrer de la Séquia de la Cadena", "Carrer de la Sèquia de Vera", "Carrer del Camí del Cabanyal", "Carrer d'Almirall Cruïlles", "Carrer de l'Arquitecte Alfaro", "Carrer de Consol", "Carrer del Crist del Grau", "Carrer de Donís Roselló", "Carrer de Felipe Salvador", "Carrer del Ferro", "Carrer de la Fusta", "Carrer de Jeroni de Montsoriu", "Carrer de Joan Baptista Perales", "Carrer de Joan Mercader", "Carrer de Just Vilar", "Carrer del Llavador", "Carrer de la Mare de Déu del Puig", "Carrer de Montroi", "Carrer de la Peanya", "Carrer del Riu Jalón", "Carrer de Sant Josep de la Vega", "Carrer del Millars", "Carrer de Beniflà", "Carrer de Jordi de Sant Jordi", "Carrer de José María Cervera Lloret", "Carrer de Martí Grajales", "Carrer de Sánchez Coello", "Carrer de Vidal Canelles", "Carrer de l'Alcalde Cano Coloma", "Carrer del Pintor Ferrer Calatayud", "Passatge d'Àngels i Federic", "Plaça de la Creu del Canyamelar", "Plaça del Doctor Llorenç de la Flor", "Plaça del Tribunal de les Aigües", "Carrer d'Abastos", "Carrer d'Isaac Peral", "Avinguda de Blasco Ibáñez", "Avinguda de Balears", "Avinguda de França", "Passeig de l'Albereda", "Carrer d'Eduard Boscà", "Carrer del Cardenal Benlloch", "Carrer d'Eivissa", "Carrer de Menorca", "Carrer dels Sants Just i Pastor", "Carrer de Lebón", "Carrer d'Aiora", "Carrer del Justícia", "Carrer de l'Arquitecte Rodríguez", "Carrer de la República Argentina", "Carrer de Rodrigo de Pertegàs", "Carrer de Salvador Pau", "Carrer del Poeta Mas i Ros", "Plaça d'Organista Cabo", "Jardí d'Aiora", "Carrer d'Albors", "Carrer de l'Alcalde Albors", "Carrer de Ramiro de Maeztu", "Carrer de Pere II el Cerimoniós", "Carrer de l'Arquitecte Gascó", "Carrer de Guillem d'Anglesola", "Carrer de Lluís Lamarca", "Carrer del Doctor Manuel Candela", "Carrer de Rodríguez de Cepeda", "Carrer d'Ernest Ferrer", "Carrer de la Creu del Grau", "Carrer de Trafalgar", "Carrer de l'Illes Canàries", "Carrer de Fuencaliente", "Carrer d'Aragó", "Carrer de Vicent Sancho Tello", "Carrer de José Aguilar", "Carrer del Camí Fondo", "Carrer de Lo Rat Penat", "Carrer de la Dama d'Elx", "Carrer de l'Actor Llorens", "Carrer de Iecla", "Carrer de Vicente Beltrán Grimal", "Carrer del Mestre Valls", "Carrer de l'Alguer", "Carrer de Penya-roja", "Carrer de l'Assagador de la Torre", "Carrer de l'Estrella", "Carrer de Joan Gris", "Carrer de l'Escultor Capuz", "Carrer de Lluís Bolinches Compañ", "Carrer de l'Enginyer José Sirera", "Carrer de l'Almirall Cadarso","Carrer del Pintor Nicolau","Honduras","Paseo Remor","Joan Verdeguer","Doctor Navarro Gil","Calatauid","Ferro","Avd Blasco Ibañez","Cedre","Albereda","Rio Escalona","Republica de Guinea Equatorial","Republica Argentina","Pepe Alba","Serpis","Mayor de Nazaret","Manuel Candella", "Tramoyeres","Yecla","Francia","Islas Canarias","Menorca","Lluis Peixo","Islas Baleares","Ibiza","Columbretes","Drassanes","Poeta mas i ros","Santo Justo Pastor","Chopin", "Avinguda de l'Enginyer Manuel Soto", "Avinguda de la Malva-rosa", "Avinguda de la Ronda de Natzaret", "Avinguda de Manuel Soto", "Avinguda del Port", "Avinguda dels Tarongers", "Beteró", "Carrer d'Abastos", "Carrer d'Agustí Alaman i Rodrigo", "Carrer d'Alberto García Esteve", "Carrer d'Alcossebre", "Carrer d'Algemesí", "Carrer d'Almirall Cruïlles", "Carrer d'Amalio Gimeno", "Carrer d'Antoni Joan", "Carrer d'Antonio Ponz", "Carrer d'Arnau de Vilanova", "Carrer d'Empar", "Carrer d'Empar Ballester", "Carrer d'Empar Guillem", "Carrer d'En Vicent Gallart", "Carrer d'En Vicent Guillot (Tio Bola)", "Carrer d'Ernesto Anastasio", "Carrer d'Escalante", "Carrer d'Espadà", "Carrer d'Esteve Ballester", "Carrer d'Estivella", "Carrer d'Eugènia Viñes", "Carrer d'Ignacio Zuloaga", "Carrer d'Isaac Peral.", "Carrer d'Isabel de Villena", "Carrer d'Isabel Nebrada", "Carrer d'Omet", "Carrer d'Oset", "Carrer d'Otumba", "Carrer de Baix de la Mar", "Carrer de Begís", "Carrer de Benassal", "Carrer de Beniflà", "Carrer de Beniopa", "Carrer de Benissoda", "Carrer de Berenguer Montoliu", "Carrer de Bernabé García", "Carrer de Bolbait", "Carrer de Canalejas", "Carrer de Carles Ros", "Carrer de Carlos Pau Español", "Carrer de Caudiel", "Carrer de Cavite", "Carrer de Consol", "Carrer de Cristòfol Llorens", "Carrer de Cura Monzó", "Carrer de Dalt de la Mar", "Carrer de Donís Roselló", "Carrer de Felip de Gauna", "Carrer de Felip Vives de Canyamars", "Carrer de Felipe Salvador", "Carrer de Fernando Morais de la Horra", "Carrer de Fontilles", "Carrer de Francesc Baldomà", "Carrer de Francesc Cubells", "Carrer de Francesc de Bellvís", "Carrer de Francesc Eiximenis", "Carrer de Francesc Miralles", "Carrer de Francisco Baldomà", "Carrer de Francisco Falcons", "Carrer de Fuenterrobles", "Carrer de Fuerteventura", "Carrer de Gran Canària", "Carrer de Guillem Escrivà", "Carrer de Jacinta Gil Roncales", "Carrer de Jaime Villanueva", "Carrer de Jarafuel", "Carrer de Jeroni de Montsoriu", "Carrer de Jesús Nazareno", "Carrer de Joan Baptista Perales", "Carrer de Joan Castaño Caparrós", "Carrer de Joan Genovés", "Carrer de Joan Mercader", "Carrer de Joan Soriano i Esteve", "Carrer de Jordi de Sant Jordi", "Carrer de José Aguirre", "Carrer de José Ballester Gozalvo", "Carrer de José Luis Hidalgo", "Carrer de José Manaut Viglietti", "Carrer de José María Cervera Lloret", "Carrer de José María Haro", "Carrer de Josep Ballester", "Carrer de Josep Benlliure", "Carrer de Josep Soler Carnicer", "Carrer de Juan Bautista Llovera", "Carrer de Juan Gil Albert", "Carrer de Juan Verdeguer", "Carrer de Just Vilar", "Carrer de l'Abadia del Rosari", "Carrer de l'Actor Mauri", "Carrer de l'Alcalde Cano Coloma", "Carrer de l'Alegria", "Carrer de l'Alqueria del Favero", "Carrer de l'Arquebisbe Company", "Carrer de l'Arquitecte Alfaro", "Carrer de l'Arquitecte Guastavino", "Carrer de l'Enginyer Fausto Elío", "Carrer de l'Enginyer Manuel Maese", "Carrer de l'Enginyer Rafael Janini", "Carrer de l'Escultor Alfons Gabino", "Carrer de l'Escultor Piquer", "Carrer de l'Església del Rosari", "Carrer de l'Espoló de Cantarranes", "Carrer de l'Estacioneta", "Carrer de l'Historiador Coloma", "Carrer de l'Ifach", "Carrer de l'Illa de Hierro", "Carrer de l'Imatger Bussi", "Carrer de la Barraca", "Carrer de la Creu", "Carrer de la Creu del Canyamelar", "Carrer de la Floresta", "Carrer de la Font d'en Carròs", "Carrer de la Font de Sant Lluís", "Carrer de la Font Podrida", "Carrer de la Fusta", "Carrer de la Gomera", "Carrer de la Llibertat", "Carrer de la Llum", "Carrer de la Macarena", "Carrer de la Mare de Déu de Loreto", "Carrer de la Mare de Déu del Puig", "Carrer de la Mare de Déu del Sufragi", "Carrer de la Mare de Déu dels Reis", "Carrer de la Marina", "Carrer de la Mediterrània", "Carrer de la Navardera", "Carrer de la Pau", "Carrer de la Peanya", "Carrer de la Punta al Mar", "Carrer de la Reina", "Carrer de la Reina Na Germana", "Carrer de la Remunta", "Carrer de la Sèquia de l'Or", "Carrer de la Séquia de la Cadena", "Carrer de la Sèquia de Vera", "Carrer de la Serradora", "Carrer de la Soneja", "Carrer de la Unió", "Carrer de Lanzarote", "Carrer de Las Palmas", "Carrer de les Cases de Lanuza", "Carrer de les Columbretes", "Carrer de les Drassanes", "Carrer de les Flors", "Carrer de les Moreres", "Carrer de Lluís Despuig", "Carrer de Lucio del Valle", "Carrer de Luis Simarro", "Carrer de Manuel Andrés", "Carrer de Manuel Carboneres", "Carrer de Manuela Estellés", "Carrer de Margarita Salas", "Carrer de Maria Carbonell", "Carrer de Marià Cuber", "Carrer de María Moliner", "Carrer de Martí Grajales", "Carrer de Martínez Bàguena", "Carrer de Massanassa", "Carrer de Méndez Núñez", "Carrer de Mendizábal", "Carrer de Montanejos", "Carrer de Montant", "Carrer de Montroi", "Carrer de Moraira", "Carrer de Museros", "Carrer de Navaixes", "Carrer de Pere de València", "Carrer de Peregrín Casanova", "Carrer de Pilar Hernández", "Carrer de Ramon de Rocafull", "Carrer de Sánchez Coello", "Carrer de Sant Francesc de Paula", "Carrer de Sant Joan", "Carrer de Sant Joan de Déu", "Carrer de Sant Josep de la Vega", "Carrer de Sant Pasqual", "Carrer de Sant Pere", "Carrer de Sant Rafael", "Carrer de Sant Roc", "Carrer de Sant Vicent", "Carrer de Santa Pola", "Carrer de Stella Maris", "Carrer de Suïssa", "Carrer de Tabarca", "Carrer de Torreblanca", "Carrer de Vicent Aguilera Cerni", "Carrer de Vicent Ballester", "Carrer de Vicent Brull", "Carrer de Vicent la Roda", "Carrer de Vidal Canelles", "Carrer de Vidal de Blanes", "Carrer de Vilanova i Piera", "Carrer de Xulilla", "Carrer de Yáñez de la Almedina", "Carrer del Beat Juan Grande", "Carrer del Bello", "Carrer del Bloc dels Portuaris", "Carrer del Camí de la Punta al Mar", "Carrer del Camí del Cabanyal", "Carrer del Canonge Rocafull", "Carrer del Castell de Pop", "Carrer del Coll de Rates", "Carrer del Guitarrista Tárrega", "Carrer del Llavador", "Carrer del Marí Blas de Lezo", "Carrer del Marí Sirera", "Carrer del Marqués de Guadalest", "Carrer del Mascarat", "Carrer del Mediterrani", "Carrer del Millars", "Carrer del Parc de Natzaret", "Carrer del Pare Antón Martín", "Carrer del Pare Lluís Navarro", "Carrer del Pare Pedro Velasco", "Carrer del Pare Porta", "Carrer del Pare Tomàs de Montañana", "Carrer del Pintor Dalmau", "Carrer del Pintor Ferrandis", "Carrer del Pintor Ferrer Calatayud", "Carrer del Pintor Maella", "Carrer del Pintor Parra", "Carrer del Poeta Sanmartín i Aguirre", "Carrer del Progrés", "Carrer del Riu Cènia", "Carrer del Riu Cervol", "Carrer del Riu Ebre", "Carrer del Riu Jalón", "Carrer del Riu Jiloca", "Carrer del Riu Odiel", "Carrer del Riu Pisuerga", "Carrer del Riu Segura", "Carrer del Riu Sil", "Carrer del Riu Tajo", "Carrer del Riu Túria", "Carrer del Riu Xúquer", "Carrer del Riuet", "Carrer del Rosari", "Carrer del Sec", "Carrer del Sol", "Carrer del Teatre de la Marina", "Carrer del Teide", "Carrer dels Àngels", "Carrer dels Cocoters", "Carrer dels Pescadors", "Carrer Major de Natzaret", "El Cabanyal-Canyamelar", "El Grau", "La Malva-rosa", "Natzaret", "Passatge d'Àngels i Federic", "Passeig de Neptú", "Passeig Marítim", "Plaça Carola Reig Salvà", "Plaça de Calabuig", "Plaça de Joan Antoni Benlliure", "Plaça de l'Orotava", "Plaça de la Creu del Canyamelar", "Plaça de la Mare de Déu de Vallivana", "Plaça de la Mare de Déu del Castell", "Plaça de la Setmana Santa Marinera", "Plaça de les Hores", "Plaça del Cronista Francesc Momblanch", "Plaça del Doctor Llorenç de la Flor", "Plaça del Llibertador Simón Bolívar", "Plaça del Rosari", "Plaça del Tribunal de les Aigües", "Plaça dels Homes de la Mar", "Plaça José María Orense", "Plaça Mestre Ripoll", "Plaça Pintor Anglada"];
 const UNIDADES=["5-40","5-41","5-50","5-51","5-52"];
 let sala=(new URLSearchParams(location.search).get('sala')||'cadencia A').trim()||'cadencia A';
-let recs=[], editId=null;
+let recs=[], editId=null, localRecs=[], grupoRecs=[], modo='local', sel=new Set();
 
 const key=()=>'parte_noche_'+sala.toLowerCase().replace(/[^a-z0-9]+/g,'_');
-const load=()=>{try{recs=JSON.parse(localStorage.getItem(key()))||[]}catch(e){recs=[]}};
-const persist=()=>{try{localStorage.setItem(key(),JSON.stringify(recs))}catch(e){toast('No se pudo guardar en el equipo',1)}};
+const load=()=>{try{localRecs=JSON.parse(localStorage.getItem(key()))||[]}catch(e){localRecs=[]}recs=modo==='grupo'?grupoRecs:localRecs};
+const persist=()=>{try{localStorage.setItem(key(),JSON.stringify(localRecs))}catch(e){toast('No se pudo guardar en el equipo',1)}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fES=iso=>iso?iso.split('-').reverse().join('/'):'';
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -496,10 +537,12 @@ $('f').addEventListener('submit',e=>{
   const inds=getInds();
   if(!inds.length){toast('Indica al menos un indicativo',1);return}
   const calle=$('calle').value.trim(),portal=$('portal').value.trim();
-  const r={id:editId||('r'+Date.now()),fechaISO:$('fecha').value,unidad:getUnidad(),indicativos:inds,calle,portal,
-    lugar:portal?calle+', '+portal:calle,hi:$('hi').value,hf:$('hf').value||'--:--',sire:$('sire').value.trim()||'-',actuacion:$('act').value.trim(),filiados:getFiliados(),ts:Date.now()};
-  if(editId){recs=recs.map(x=>x.id===editId?r:x);toast('Actuación actualizada')}else{recs.push(r);toast('Actuación guardada')}
-  persist();resetForm(true);render();
+  const prevR=editId?(localRecs.find(x=>x.id===editId)||recs.find(x=>x.id===editId)):null;
+  const r={id:editId||('r'+Date.now()+Math.random().toString(36).slice(2,6)),fechaISO:$('fecha').value,unidad:getUnidad(),indicativos:inds,calle,portal,
+    lugar:portal?calle+', '+portal:calle,hi:$('hi').value,hf:$('hf').value||'--:--',sire:$('sire').value.trim()||'-',actuacion:$('act').value.trim(),filiados:getFiliados(),ts:Date.now(),autor:(prevR&&prevR.autor)||G.autor||'',dev:(prevR&&prevR.dev)||DEV};
+  if(editId&&localRecs.some(x=>x.id===editId)){localRecs=localRecs.map(x=>x.id===editId?r:x);toast('Actuación actualizada')}else{localRecs.push(r);toast(editId?'Actuación actualizada':'Actuación guardada')}
+  persist();resetForm(true);verDatos();render();
+  if(grupoActivo())subirParte(r).then(()=>{persist();cargarGrupo(true)});
 });
 $('limpiar').onclick=()=>{resetForm();toast('Formulario limpiado')};
 $('cancelEdit').onclick=()=>resetForm(true);
@@ -509,6 +552,7 @@ $('addInd').onclick=()=>addInd('');
 
 function edit(id){
   const r=recs.find(x=>x.id===id);if(!r)return;
+  if(!esMio(r)){toast('Solo quien escribió el parte puede modificarlo',1);return}
   editId=id;$('fecha').value=r.fechaISO;setUnidad(r.unidad);setInds(r.indicativos);
   $('calle').value=r.calle;$('portal').value=r.portal||'';$('hi').value=r.hi;$('hf').value=r.hf==='--:--'?'':r.hf;
   $('sire').value=r.sire==='-'?'':r.sire;$('act').value=r.actuacion;
@@ -518,7 +562,13 @@ function edit(id){
 let askCb=null;
 function ask(t,m,cb){$('mTitle').textContent=t;$('mText').textContent=m;askCb=cb;$('modal').classList.add('on')}
 function closeAsk(){$('modal').classList.remove('on');askCb=null}
-function del(id){ask('¿Eliminar actuación?','Se borrará este registro del turno.',()=>{recs=recs.filter(x=>x.id!==id);persist();render();toast('Actuación eliminada')})}
+function del(id){const r=recs.find(x=>x.id===id);if(!r)return;
+  if(!esMio(r)){toast('Solo quien escribió el parte puede borrarlo',1);return}
+  const enGrupo=grupoActivo()&&(modo==='grupo'||r.sub);
+  ask('¿Eliminar actuación?','Se borrará este registro'+(enGrupo?' de tu móvil y del grupo.':' del turno.'),async()=>{
+    localRecs=localRecs.filter(x=>x.id!==id);persist();sel.delete(id);
+    if(enGrupo){grupoRecs=grupoRecs.filter(x=>x.id!==id);await borrarDelGrupo(id)}
+    verDatos();render();toast('Actuación eliminada')})}
 
 /* Listado */
 function addDays(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -545,19 +595,29 @@ function filtered(){
 function render(){
   fillTurnos();
   const list=filtered();
-  $('count').textContent=list.length===recs.length?recs.length+' registros':list.length+' de '+recs.length;
+  const vis=new Set(list.map(r=>r.id));[...sel].forEach(id=>{if(!recs.some(r=>r.id===id))sel.delete(id)});
+  const nSel=list.filter(r=>sel.has(r.id)).length;
+  $('count').textContent=(list.length===recs.length?recs.length+' registros':list.length+' de '+recs.length)+(nSel?' · '+nSel+' marcados':'');
+  $('ckAll').checked=list.length>0&&nSel===list.length;$('ckAll').indeterminate=nSel>0&&nSel<list.length;
   $('empty').style.display=recs.length?'none':'block';
+  $('empty').textContent=modo==='grupo'?'Todavía no hay partes del grupo en los últimos 7 días.':'Todavía no hay actuaciones en este turno. Rellena el formulario y pulsa Guardar actuación.';
   $('tb').innerHTML=list.map(r=>{
     const fils=r.filiados||[];
     const filHtml=fils.length?`<div class="fil-in-act">${fils.map((p,i)=>`<div>${esc(formatFiliadoTexto(p,i))}</div>`).join('')}</div>`:'';
-    return `<tr><td class="nw">${fES(r.fechaISO)}</td><td><b>${esc(r.unidad)}</b></td><td>${esc(r.indicativos.join(' / '))}</td><td class="nw">${esc(r.hi)} - ${esc(r.hf)}</td><td>${esc(r.lugar)}</td><td>${esc(r.sire)}</td><td><div>${esc(r.actuacion)}</div>${filHtml}</td><td class="act nw"><button class="sm" onclick="edit('${r.id}')">Editar</button> <button class="sm dan" onclick="del('${r.id}')">Borrar</button></td></tr>`;
+    const mio=esMio(r);
+    const aut=modo==='grupo'&&r.autor?`<span class="autor">${esc(r.autor)}${mio?' (tú)':''}</span>`:'';
+    const imp=r.imp?`<span class="imp">🖨 Impreso ${new Date(r.imp).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span>`:'';
+    const sub=modo==='local'&&grupoActivo()?(r.subErr?'<span class="autor" style="color:var(--bad)">⚠ Sin subir al grupo</span>':(r.sub?'<span class="autor">👥 En el grupo</span>':'')):'';
+    const acc=mio?`<button class="sm" onclick="edit('${r.id}')">Editar</button> <button class="sm dan" onclick="del('${r.id}')">Borrar</button>`:'';
+    return `<tr><td class="ck"><input type="checkbox" class="ck" data-id="${esc(r.id)}" ${sel.has(r.id)?'checked':''}></td><td class="nw">${fES(r.fechaISO)}</td><td><b>${esc(r.unidad)}</b>${aut}${imp}${sub}</td><td>${esc(r.indicativos.join(' / '))}</td><td class="nw">${esc(r.hi)} - ${esc(r.hf)}</td><td>${esc(r.lugar)}</td><td>${esc(r.sire)}</td><td><div>${esc(r.actuacion)}</div>${filHtml}</td><td class="act nw">${acc}</td></tr>`;
   }).join('');
+  $('tb').querySelectorAll('input.ck').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);render()});
 }
 $('q').oninput=render;$('fu').onchange=render;
 
 /* Vista previa visual de la ficha con persona filiada dentro del cuadro de Actuación */
 function getPreviewRecords(){
-  const list=filtered();
+  const list=paraExportar();
   if(list.length)return list;
   const draftFils=getFiliados();
   return [{
@@ -868,7 +928,7 @@ function drawServicioFicha(doc, r, x, y, w, h, fichaNum, totalFichas){
 }
 
 async function exportPDFraw(share){
-  const list=filtered();
+  const list=paraExportar();
   if(!list.length){toast('No hay actuaciones para exportar',1);return}
   // Tamaño A5 vertical (148mm x 210mm) con 2 servicios por página
   const doc=await newPDF();
@@ -902,7 +962,7 @@ async function exportPDFraw(share){
   mostrarPDF(blob,nombre);
 }
 function exportCSV(){
-  const list=filtered();if(!list.length){toast('No hay actuaciones para exportar',1);return}
+  const list=paraExportar();if(!list.length){toast('No hay actuaciones para exportar',1);return}
   const h=['Fecha','Turno','Unidad','Indicativos','Hora inicio','Hora fin','Lugar','SIRE','Actuación','Personas filiadas'];
   const rows=list.map(r=>{
     const filStr=(r.filiados||[]).map((p,i)=>formatFiliadoTexto(p,i)).join(' // ');
@@ -924,7 +984,7 @@ function buildParteTxt(list){
   })].join('\n');
 }
 function copyParte(){
-  const list=filtered();if(!list.length){toast('No hay actuaciones para copiar',1);return}
+  const list=paraExportar();if(!list.length){toast('No hay actuaciones para copiar',1);return}
   const txt=buildParteTxt(list);
   copyText(txt).then(()=>toast('Parte copiado')).catch(()=>showText('Copia este texto manualmente',txt));
 }
@@ -936,13 +996,13 @@ function recortar(txt,max){
   return {txt:t+'\n\n[Parte recortado por longitud. Usa "Compartir PDF" para enviarlo completo]',cortado:true};
 }
 function sendWhatsApp(){
-  const list=filtered();if(!list.length){toast('No hay actuaciones para enviar',1);return}
+  const list=paraExportar();if(!list.length){toast('No hay actuaciones para enviar',1);return}
   const r=recortar(buildParteTxt(list),6000);
   openExternal('https://wa.me/?text='+encodeURIComponent(r.txt));
   if(r.cortado)toast('Parte recortado: usa Compartir PDF para el completo',1);
 }
 function sendMail(){
-  const list=filtered();if(!list.length){toast('No hay actuaciones para enviar',1);return}
+  const list=paraExportar();if(!list.length){toast('No hay actuaciones para enviar',1);return}
   const r=recortar(buildParteTxt(list),1800);
   const asunto='Parte operativo '+(list[0]&&list[0].fechaISO?fES(list[0].fechaISO):'')+' - NOCHE';
   openExternal('mailto:?subject='+encodeURIComponent(asunto)+'&body='+encodeURIComponent(r.txt));
@@ -954,7 +1014,7 @@ $('fichaPreviewClose').onclick=()=>$('fichaPreviewModal').classList.remove('on')
 $('fichaPreviewPdf').onclick=()=>{$('fichaPreviewModal').classList.remove('on');exportPDF(false)};
 $('pdfShare').onclick=()=>exportPDF(true);
 $('csv').onclick=exportCSV;$('copy').onclick=copyParte;$('sendWa').onclick=sendWhatsApp;$('sendMail').onclick=sendMail;$('print').onclick=()=>window.print();
-$('clearAll').onclick=()=>{if(!recs.length){toast('No hay actuaciones que borrar',1);return}ask('¿Vaciar turno?','Se eliminarán las '+recs.length+' actuaciones de "'+sala+'".',()=>{recs=[];persist();render();toast('Turno vaciado')})};
+$('clearAll').onclick=()=>{if(modo==='grupo')return;if(!localRecs.length){toast('No hay actuaciones que borrar',1);return}ask('¿Vaciar turno?','Se eliminarán de este móvil las '+localRecs.length+' actuaciones de "'+sala+'".'+(grupoActivo()?' Las copias del grupo se borran solas a los 7 días.':''),()=>{localRecs=[];sel.clear();persist();verDatos();render();toast('Turno vaciado')})};
 $('mNo').onclick=closeAsk;
 $('txtClose').onclick=()=>$('txtModal').classList.remove('on');
 $('txtCopy').onclick=()=>{copyText($('txtArea').value).then(()=>toast('Copiado')).catch(()=>{$('txtArea').select();toast('Selecciona el texto y cópialo',1)})};
@@ -1051,6 +1111,92 @@ $('fileCalles').onchange=async e=>{
 };
 try{const savedC=JSON.parse(localStorage.getItem('calles_vlc_v2')||'null');if(Array.isArray(savedC)&&savedC.length)CALLES=savedC}catch(e){}
 
+/* ===== Grupo: partes compartidos, cifrados en el móvil ===== */
+const PARTES_URL_DEF='https://partes.victormoreno-contacto.workers.dev';
+const GK='parte_grupo_v1';
+let G=(()=>{try{return JSON.parse(localStorage.getItem(GK))||{}}catch(e){return {}}})();
+const DEV=(()=>{let d='';try{d=localStorage.getItem('parte_dev')||''}catch(e){}if(!d){d='d'+[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('parte_dev',d)}catch(e){}}return d})();
+let gKey=null,gId=null,gKeyDe='',gCargando=false,gUlt=0;
+const grupoActivo=()=>!!(G.clave&&G.url&&G.autor);
+const esMio=r=>modo==='local'||!r.dev||r.dev===DEV;
+function verDatos(){recs=modo==='grupo'?grupoRecs:localRecs}
+function paraExportar(){const l=filtered();const m=l.filter(r=>sel.has(r.id));return m.length?m:l}
+const b64=buf=>{let t='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=0x8000)t+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(t)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function derivar(clave){
+  const enc=new TextEncoder(),base=await crypto.subtle.importKey('raw',enc.encode(clave.normalize('NFC')),'PBKDF2',false,['deriveBits','deriveKey']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('parte-servicio|grupo|v1'),iterations:150000,hash:'SHA-256'},base,160);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('parte-servicio|cifrado|v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  return {id:[...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join(''),key};
+}
+async function prepGrupo(){if(!grupoActivo()){gKey=gId=null;gKeyDe='';return false}
+  if(gKey&&gKeyDe===G.clave)return true;const d=await derivar(G.clave);gKey=d.key;gId=d.id;gKeyDe=G.clave;return true}
+async function cifrar(obj){const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},gKey,new TextEncoder().encode(JSON.stringify(obj)));return b64(iv)+'.'+b64(ct)}
+async function descifrar(b){const [i,c]=String(b).split('.');
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(i)},gKey,unb64(c));return JSON.parse(new TextDecoder().decode(pt))}
+async function gSrv(ruta,metodo='GET',cuerpo,url){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
+  try{const r=await fetch((url||G.url).replace(/\/+$/,'')+ruta,{method:metodo,headers:cuerpo?{'Content-Type':'application/json'}:{},body:cuerpo?JSON.stringify(cuerpo):undefined,signal:ctl.signal});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detalle||j.error||('error '+r.status));return j}
+  catch(e){if(e.name==='AbortError')throw new Error('el servidor no contesta');if(/Failed to fetch|Load failed|NetworkError/i.test(e.message))throw new Error('sin conexión con el servidor');throw e}
+  finally{clearTimeout(t)}}
+// Sube un parte propio (cifrado). El nombre y los filiados viajan dentro del cifrado.
+async function subirParte(r,silencio){if(!await prepGrupo())return false;
+  const x=Object.assign({},r);delete x.sub;delete x.subErr;delete x.imp;delete x.exp;x.autor=x.autor||G.autor;x.dev=x.dev||DEV;r.autor=x.autor;r.dev=x.dev;
+  try{await gSrv('/partes','PUT',{g:gId,id:r.id,b:await cifrar(x)});r.sub=Date.now();delete r.subErr;return true}
+  catch(e){r.subErr=1;if(!silencio)toast('Guardado en el móvil, pero no se pudo subir al grupo ('+e.message+'). Se reintentará solo',1);return false}}
+async function borrarDelGrupo(id){if(!await prepGrupo())return;
+  try{await gSrv('/partes?g='+gId+'&id='+encodeURIComponent(id),'DELETE')}catch(e){toast('Borrado del móvil, pero no del grupo: '+e.message,1)}}
+async function cargarGrupo(silencio){if(!await prepGrupo()||gCargando)return;gCargando=true;$('gRef').textContent='Actualizando…';
+  try{
+    const pend=localRecs.filter(x=>x.subErr);for(const r of pend)await subirParte(r,true);if(pend.length)persist();
+    const j=await gSrv('/partes?g='+gId);const out=[];let malos=0;
+    for(const p of j.partes||[]){try{const r=await descifrar(p.b);r.id=p.id;r.imp=p.imp||null;r.exp=p.exp;out.push(r)}catch(e){malos++}}
+    grupoRecs=out;gUlt=Date.now();
+    if(malos&&!silencio)toast(malos+' parte'+(malos>1?'s':'')+' no se pueden leer: alguien usa otra clave',1);
+    if(modo==='grupo'){verDatos();render()}
+  }catch(e){if(!silencio)toast('No se pudo cargar el grupo: '+e.message,1)}
+  finally{gCargando=false;$('gRef').textContent='↻ Actualizar';pintaModo()}}
+function pintaModo(){const on=grupoActivo();if(!on&&modo==='grupo'){modo='local';verDatos()}
+  $('modoBar').style.display=on?'flex':'none';$('grpBtn').classList.toggle('on',on);$('grpBtn').textContent=(innerWidth<520?'👥':'👥 Grupo')+(on?' ✓':'');
+  $('modoSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===modo));
+  $('marcarImp').style.display=modo==='grupo'?'':'none';$('clearAll').style.display=modo==='grupo'?'none':'';
+  $('gInfo').textContent=on?(modo==='grupo'?grupoRecs.length+' partes del grupo'+(gUlt?' · '+new Date(gUlt).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):''):'Conectado como '+G.autor):''}
+function setModo(m){modo=m;sel.clear();verDatos();pintaModo();render();if(m==='grupo')cargarGrupo()}
+$('modoSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>setModo(b.dataset.m));
+$('gRef').onclick=()=>modo==='grupo'?cargarGrupo():setModo('grupo');
+$('ckAll').onchange=e=>{const l=filtered();if(e.target.checked)l.forEach(r=>sel.add(r.id));else l.forEach(r=>sel.delete(r.id));render()};
+$('marcarImp').onclick=async()=>{const l=paraExportar();if(!l.length){toast('No hay partes',1);return}
+  const quitar=l.every(r=>r.imp);
+  try{await prepGrupo();await gSrv('/impreso','POST',{g:gId,ids:l.map(r=>r.id),quitar});toast(quitar?'Marca de impreso quitada':l.length+' parte'+(l.length>1?'s':'')+' marcado'+(l.length>1?'s':'')+' como impreso'+(l.length>1?'s':''));sel.clear();cargarGrupo(true)}
+  catch(e){toast('No se pudo marcar: '+e.message,1)}};
+setInterval(()=>{if(modo==='grupo'&&!document.hidden&&Date.now()-gUlt>55e3)cargarGrupo(true)},15e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&grupoActivo()&&Date.now()-gUlt>20e3)cargarGrupo(true)});
+
+/* Configuración del grupo */
+function abrirGrupo(){$('gAutor').value=G.autor||'';$('gClave').value=G.clave||'';$('gClave').type='password';$('gVer').textContent='Ver';
+  $('gUrl').value=G.url||PARTES_URL_DEF;$('gEstado').textContent=grupoActivo()?'✅ Conectado al grupo como '+G.autor:'';$('gSalir').style.display=grupoActivo()?'':'none';$('grpModal').classList.add('on')}
+$('grpBtn').onclick=abrirGrupo;$('gCerrar').onclick=()=>$('grpModal').classList.remove('on');
+$('gVer').onclick=()=>{const v=$('gClave').type==='password';$('gClave').type=v?'text':'password';$('gVer').textContent=v?'Ocultar':'Ver'};
+$('gGen').onclick=()=>{if($('gClave').value&&!confirm('Si cambias la clave, dejarás de ver los partes subidos con la anterior. ¿Generar una nueva?'))return;
+  const A='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(20));
+  $('gClave').value=[0,5,10,15].map(i=>[...b.slice(i,i+5)].map(x=>A[x%A.length]).join('')).join('-');$('gClave').type='text';$('gVer').textContent='Ocultar';toast('Clave creada: cópiala y pásasela a tus compañeros')};
+$('gCopiar').onclick=()=>{const v=$('gClave').value.trim();if(!v){toast('Primero escribe o genera una clave',1);return}copyText(v).then(()=>toast('Clave copiada')).catch(()=>showText('Copia la clave',v))};
+$('gGuardar').onclick=async()=>{const autor=$('gAutor').value.trim(),clave=$('gClave').value.trim(),url=($('gUrl').value.trim()||PARTES_URL_DEF).replace(/\/+$/,'');
+  if(!autor){toast('Escribe tu nombre o indicativo',1);$('gAutor').focus();return}
+  if(clave.length<12){toast('La clave debe tener al menos 12 caracteres. Usa «Generar clave nueva»',1);return}
+  if(!/^https:\/\//.test(url)){toast('La dirección del servidor debe empezar por https://',1);return}
+  $('gEstado').textContent='Comprobando el servidor…';$('gGuardar').disabled=true;
+  try{const p=await gSrv('/ping','GET',null,url);if(p.servicio!=='partes')throw new Error('esa dirección no es el servidor de partes');if(!p.db)throw new Error('falta enlazar la base de datos (DB) en Cloudflare');
+    G={autor,clave,url};localStorage.setItem(GK,JSON.stringify(G));await prepGrupo();
+    let n=0;if($('gSubir').checked){const desde=addDays(today(),-7);for(const r of localRecs.filter(x=>x.fechaISO>=desde&&!x.sub)){if(await subirParte(r,true))n++}persist()}
+    $('gEstado').textContent='✅ Conectado'+(n?' · '+n+' parte'+(n>1?'s':'')+' subido'+(n>1?'s':''):'');
+    setTimeout(()=>$('grpModal').classList.remove('on'),700);setModo('grupo')}
+  catch(e){$('gEstado').textContent='❌ '+e.message}
+  finally{$('gGuardar').disabled=false}};
+$('gSalir').onclick=()=>{if(!confirm('¿Salir del grupo en este móvil? Tus partes siguen en tu móvil; los del grupo se borran solos a los 7 días.'))return;
+  G={};localStorage.removeItem(GK);gKey=gId=null;gKeyDe='';grupoRecs=[];localRecs.forEach(r=>{delete r.sub;delete r.subErr});persist();$('grpModal').classList.remove('on');setModo('local');toast('Has salido del grupo')};
+
 /* Unidades */
 $('fu').innerHTML='<option value="">Todas las unidades</option>'+UNIDADES.map(u=>`<option>${esc(u)}</option>`).join('');
 
@@ -1065,7 +1211,9 @@ $('hi').value=nowHM();
 setInds([]);
 fillCalles();
 load();
+pintaModo();
 render();
+if(grupoActivo())setModo('grupo');
 </script>
 </body>
 </html>
