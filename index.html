@@ -242,6 +242,9 @@ input[type=checkbox]{width:auto}
 .seg2 button.on{background:var(--ac);color:#fff}
 th.ck,td.ck{width:34px;padding-right:0}
 input.ck{width:20px;height:20px;margin:0;accent-color:var(--ac)}
+.hxbox{margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.hxbox label{margin:0!important}
+.hx{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;color:#fbbf24}
 .autor{display:block;color:var(--mut);font-size:11px;font-weight:400;margin-top:2px}
 .imp{display:inline-block;margin-top:3px;font-size:11px;color:var(--ok)}
 .gtxt{color:var(--mut);font-size:12.5px;margin:6px 0 0;line-height:1.45}
@@ -319,6 +322,8 @@ input.ck{width:20px;height:20px;margin:0;accent-color:var(--ac)}
           <button type="button" class="sm" id="demoFiliado">Ver ejemplo filiado</button>
         </div>
       </div>
+
+      <div class="hxbox"><label class="chk" for="hx"><input type="checkbox" id="hx" style="width:22px;height:22px;accent-color:#f59e0b"> Genera horas extras</label></div>
 
       <div class="row" style="margin-top:14px">
         <button type="button" id="limpiar" class="fit">Limpiar</button>
@@ -530,7 +535,7 @@ function resetForm(keepDate){
   if(!keepDate)$('fecha').value=today();
   setUnidad('5-40');setInds([]);$('calle').value='';$('portal').value='';
   $('hi').value=nowHM();$('hf').value='';$('sire').value='';$('act').value='';
-  setFiliados([]);
+  setFiliados([]);$('hx').checked=false;
 }
 $('f').addEventListener('submit',e=>{
   e.preventDefault();
@@ -539,7 +544,7 @@ $('f').addEventListener('submit',e=>{
   const calle=$('calle').value.trim(),portal=$('portal').value.trim();
   const prevR=editId?(localRecs.find(x=>x.id===editId)||recs.find(x=>x.id===editId)):null;
   const r={id:editId||('r'+Date.now()+Math.random().toString(36).slice(2,6)),fechaISO:$('fecha').value,unidad:getUnidad(),indicativos:inds,calle,portal,
-    lugar:portal?calle+', '+portal:calle,hi:$('hi').value,hf:$('hf').value||'--:--',sire:$('sire').value.trim()||'-',actuacion:$('act').value.trim(),filiados:getFiliados(),ts:Date.now(),autor:(prevR&&prevR.autor)||G.autor||'',dev:(prevR&&prevR.dev)||DEV};
+    lugar:portal?calle+', '+portal:calle,hi:$('hi').value,hf:$('hf').value||'--:--',sire:$('sire').value.trim()||'-',actuacion:$('act').value.trim(),filiados:getFiliados(),hx:$('hx').checked,ts:Date.now(),autor:(prevR&&prevR.autor)||G.autor||'',dev:(prevR&&prevR.dev)||DEV};
   if(editId&&localRecs.some(x=>x.id===editId)){localRecs=localRecs.map(x=>x.id===editId?r:x);toast('Actuación actualizada')}else{localRecs.push(r);toast(editId?'Actuación actualizada':'Actuación guardada')}
   persist();resetForm(true);verDatos();render();
   if(grupoActivo())subirParte(r).then(()=>{persist();cargarGrupo(true)});
@@ -556,7 +561,7 @@ function edit(id){
   editId=id;$('fecha').value=r.fechaISO;setUnidad(r.unidad);setInds(r.indicativos);
   $('calle').value=r.calle;$('portal').value=r.portal||'';$('hi').value=r.hi;$('hf').value=r.hf==='--:--'?'':r.hf;
   $('sire').value=r.sire==='-'?'':r.sire;$('act').value=r.actuacion;
-  setFiliados(r.filiados||[]);
+  setFiliados(r.filiados||[]);$('hx').checked=!!r.hx;
   $('edit').style.display='flex';$('save').textContent='Actualizar actuación';window.scrollTo({top:0,behavior:'smooth'});
 }
 let askCb=null;
@@ -609,7 +614,7 @@ function render(){
     const imp=r.imp?`<span class="imp">🖨 Impreso ${new Date(r.imp).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span>`:'';
     const sub=modo==='local'&&grupoActivo()?(r.subErr?'<span class="autor" style="color:var(--bad)">⚠ Sin subir al grupo</span>':(r.sub?'<span class="autor">👥 En el grupo</span>':'')):'';
     const acc=mio?`<button class="sm" onclick="edit('${r.id}')">Editar</button> <button class="sm dan" onclick="del('${r.id}')">Borrar</button>`:'';
-    return `<tr><td class="ck"><input type="checkbox" class="ck" data-id="${esc(r.id)}" ${sel.has(r.id)?'checked':''}></td><td class="nw">${fES(r.fechaISO)}</td><td><b>${esc(r.unidad)}</b>${aut}${imp}${sub}</td><td>${esc(r.indicativos.join(' / '))}</td><td class="nw">${esc(r.hi)} - ${esc(r.hf)}</td><td>${esc(r.lugar)}</td><td>${esc(r.sire)}</td><td><div>${esc(r.actuacion)}</div>${filHtml}</td><td class="act nw">${acc}</td></tr>`;
+    return `<tr><td class="ck"><input type="checkbox" class="ck" data-id="${esc(r.id)}" ${sel.has(r.id)?'checked':''}></td><td class="nw">${fES(r.fechaISO)}</td><td><b>${esc(r.unidad)}</b>${aut}${r.hx?'<span class="hx">⏱ Horas extras</span>':''}${imp}${sub}</td><td>${esc(r.indicativos.join(' / '))}</td><td class="nw">${esc(r.hi)} - ${esc(r.hf)}</td><td>${esc(r.lugar)}</td><td>${esc(r.sire)}</td><td><div>${esc(r.actuacion)}</div>${filHtml}</td><td class="act nw">${acc}</td></tr>`;
   }).join('');
   $('tb').querySelectorAll('input.ck').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);render()});
 }
@@ -669,6 +674,7 @@ function openFichaPreview(){
           <div>${esc(r.actuacion)}</div>
           ${filBox}
         </div>
+        ${r.hx?'<div style="margin-top:6px;font-weight:800;font-size:12px">☑ GENERA HORAS EXTRAS</div>':''}
       </div>${sep}`;
   }).join('');
   $('fichaPreviewModal').classList.add('on');
@@ -845,7 +851,7 @@ function drawServicioFicha(doc, r, x, y, w, h, fichaNum, totalFichas){
 
   // Recuadro inferior: Actuación (incluyendo personas filiadas dentro del mismo cuadro)
   const boxTop=y+27.5;
-  const boxBottom=y+h-pad;
+  const boxBottom=y+h-pad-(r.hx?6.5:0);
   const fils=r.filiados||[];
 
   doc.setFont('helvetica','bold');
@@ -927,6 +933,15 @@ function drawServicioFicha(doc, r, x, y, w, h, fichaNum, totalFichas){
   }
 }
 
+function drawHorasExtras(doc,r,x,y,w,h){
+  if(!r.hx)return;
+  const pad=4,bx=x+pad,by=y+h-pad-4.1;
+  doc.setDrawColor(15,23,42);doc.setLineWidth(0.4);doc.setLineDashPattern([],0);
+  doc.rect(bx,by,3.6,3.6);
+  doc.setLineWidth(0.55);doc.line(bx+0.7,by+1.9,bx+1.5,by+2.8);doc.line(bx+1.5,by+2.8,bx+3.0,by+0.7);
+  doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(15,23,42);
+  doc.text('GENERA HORAS EXTRAS',bx+5.5,by+3.1);
+}
 async function exportPDFraw(share){
   const list=paraExportar();
   if(!list.length){toast('No hay actuaciones para exportar',1);return}
@@ -942,6 +957,7 @@ async function exportPDFraw(share){
     const slotIdx=i%2;
     const y=marginTop+slotIdx*(slotH+gap);
     drawServicioFicha(doc, list[i], marginX, y, slotW, slotH, i+1, list.length);
+    drawHorasExtras(doc, list[i], marginX, y, slotW, slotH);
 
     if(slotIdx===0 && i+1<list.length){
       const sepY=marginTop+slotH+gap/2;
@@ -964,10 +980,10 @@ async function exportPDFraw(share){
 }
 function exportCSV(){
   const list=paraExportar();if(!list.length){toast('No hay actuaciones para exportar',1);return}
-  const h=['Fecha','Turno','Unidad','Indicativos','Hora inicio','Hora fin','Lugar','SIRE','Actuación','Personas filiadas'];
+  const h=['Fecha','Turno','Unidad','Indicativos','Hora inicio','Hora fin','Lugar','SIRE','Actuación','Personas filiadas','Horas extras'];
   const rows=list.map(r=>{
     const filStr=(r.filiados||[]).map((p,i)=>formatFiliadoTexto(p,i)).join(' // ');
-    return [fES(r.fechaISO),'NOCHE',r.unidad,r.indicativos.join(' / '),r.hi,r.hf,r.lugar,r.sire,r.actuacion.replace(/\r?\n/g,' '),filStr].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';');
+    return [fES(r.fechaISO),'NOCHE',r.unidad,r.indicativos.join(' / '),r.hi,r.hf,r.lugar,r.sire,r.actuacion.replace(/\r?\n/g,' '),filStr,r.hx?'SÍ':''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';');
   });
   const csvTxt=[h.join(';'),...rows].join('\n');
   const blob=new Blob(['\uFEFF'+csvTxt],{type:'text/csv;charset=utf-8;'});
@@ -978,6 +994,7 @@ function exportCSV(){
 function buildParteTxt(list){
   return ['PARTE OPERATIVO VALENCIA - TURNO: NOCHE','',...list.map((r,i)=>{
     let line=`${i+1}. ${fES(r.fechaISO)} | Unidad ${r.unidad} | Indicativos ${r.indicativos.join(' / ')}\n   Hora: ${r.hi} - ${r.hf} | SIRE: ${r.sire}\n   Lugar: ${r.lugar}\n   Actuación: ${r.actuacion}`;
+    if(r.hx)line+='\n   [X] GENERA HORAS EXTRAS';
     if(r.filiados&&r.filiados.length){
       line+='\n   '+r.filiados.map((p,idx)=>formatFiliadoTexto(p,idx)).join('\n   ');
     }
