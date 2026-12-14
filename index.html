@@ -346,7 +346,7 @@ input.ck{width:20px;height:20px;margin:0;accent-color:var(--ac)}
       <button id="csv">Exportar CSV</button>
       <button id="copy">Copiar parte</button>
       <button id="sendWa">Enviar por WhatsApp</button>
-      <button id="sendMail">Enviar por correo</button>
+      <button id="sendMail">✉️ Enviar PDF por correo</button>
       <button id="print">Imprimir</button>
       <button id="marcarImp" style="display:none">🖨 Marcar impresos</button>
       <button class="dan" id="clearAll" style="margin-left:auto">Vaciar turno</button>
@@ -956,10 +956,11 @@ async function exportPDFraw(share){
   const blob=await doc.toBlob(),nombre=nombreBase()+'.pdf';
   const file=new File([blob],nombre,{type:'application/pdf'});
   if(share&&navigator.canShare&&navigator.canShare({files:[file]})){
-    navigator.share({files:[file],title:nombre}).catch(()=>{});
-    return;
+    try{await navigator.share({files:[file],title:nombre});return}
+    catch(e){if(e&&e.name==='AbortError')return}
   }
   mostrarPDF(blob,nombre);
+  if(share)toast('Pulsa «Guardar en Archivos / Compartir» y elige tu app de correo');
 }
 function exportCSV(){
   const list=paraExportar();if(!list.length){toast('No hay actuaciones para exportar',1);return}
@@ -1001,7 +1002,8 @@ function sendWhatsApp(){
   openExternal('https://wa.me/?text='+encodeURIComponent(r.txt));
   if(r.cortado)toast('Parte recortado: usa Compartir PDF para el completo',1);
 }
-function sendMail(){
+function sendMail(){toast('Elige Outlook o Mail y envíalo a tu correo del trabajo');exportPDF(true)}
+function sendMailTexto(){
   const list=paraExportar();if(!list.length){toast('No hay actuaciones para enviar',1);return}
   const r=recortar(buildParteTxt(list),1800);
   const asunto='Parte operativo '+(list[0]&&list[0].fechaISO?fES(list[0].fechaISO):'')+' - NOCHE';
