@@ -134,6 +134,12 @@ td.nw{white-space:nowrap}
   font-size:15px;
   padding:8px 10px;
 }
+.fnac3{display:flex;align-items:center;gap:6px}
+.fnac3 input{width:auto!important;text-align:center;font-variant-numeric:tabular-nums}
+.fnac3 .f-dd,.fnac3 .f-mm{flex:none!important;width:60px!important}
+.fnac3 .f-aa{flex:none!important;width:84px!important}
+.fnac3 span{color:var(--mut);font-weight:700}
+.fnac3 input.mal{border-color:var(--bad)}
 .filiado-card select{
   font-size:15px;
   padding:8px 10px;
@@ -477,14 +483,49 @@ function addFiliado(data={}){
     <label>Dirección</label>
     <input type="text" class="f-dir" placeholder="Dirección" value="${esc(data.dir||'')}">
     <label>Fecha nacimiento</label>
-    <input type="date" class="f-fnac" value="${esc(data.fnac||'')}">
+    <div class="fnac3"><input type="text" class="f-dd" inputmode="numeric" placeholder="DD" autocomplete="off" value="${esc(fnacParte(data.fnac,2))}"><span>/</span><input type="text" class="f-mm" inputmode="numeric" maxlength="2" placeholder="MM" autocomplete="off" value="${esc(fnacParte(data.fnac,1))}"><span>/</span><input type="text" class="f-aa" inputmode="numeric" maxlength="4" placeholder="AAAA" autocomplete="off" value="${esc(fnacParte(data.fnac,0))}"></div>
+    <label>Lugar de nacimiento</label>
+    <input type="text" class="f-lnac" placeholder="Localidad, provincia o país" value="${esc(data.lnac||'')}">
     <label>Teléfono</label>
     <input type="tel" class="f-tel" placeholder="Teléfono" value="${esc(data.tel||'')}">
   `;
   card.querySelector('.btn-del-fil').onclick=()=>{card.remove();renumberFiliados()};
+  prepFnac(card);
   $('filiadosContainer').appendChild(card);
   renumberFiliados();
 }
+/* Fecha de nacimiento con teclado: DD → MM → AAAA (se guarda como AAAA-MM-DD, igual que antes) */
+function fnacParte(iso,i){const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[i+1]:''}
+function leerFnac(card){
+  const d=card.querySelector('.f-dd').value.trim(),m=card.querySelector('.f-mm').value.trim();let a=card.querySelector('.f-aa').value.trim();
+  if(!d&&!m&&!a)return {ok:true,iso:''};
+  if(/^\d{2}$/.test(a)){const yy=+a,hoy=new Date().getFullYear()%100;a=String(yy>hoy?1900+yy:2000+yy)}
+  if(!/^\d{1,2}$/.test(d)||!/^\d{1,2}$/.test(m)||!/^\d{4}$/.test(a))return {ok:false};
+  const dt=new Date(+a,+m-1,+d);
+  if(dt.getFullYear()!==+a||dt.getMonth()!==+m-1||dt.getDate()!==+d||+a<1900||dt>new Date())return {ok:false};
+  return {ok:true,iso:`${a}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`};
+}
+function prepFnac(card){
+  const dd=card.querySelector('.f-dd'),mm=card.querySelector('.f-mm'),aa=card.querySelector('.f-aa');
+  const marca=()=>{const r=leerFnac(card),llena=dd.value&&mm.value&&aa.value.length>=4;[dd,mm,aa].forEach(x=>x.classList.toggle('mal',llena&&!r.ok))};
+  // Si pegan o dictan la fecha entera (18/05/1994, 18-5-94, 18051994…) se reparte sola
+  const fechaEntera=t=>{const x=String(t).trim().match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{2,4})$/)||String(t).trim().match(/^(\d{2})(\d{2})(\d{4})$/);
+    if(!x)return false;dd.value=x[1].padStart(2,'0');mm.value=x[2].padStart(2,'0');aa.value=x[3];aa.focus();marca();return true};
+  dd.addEventListener('input',()=>{if(dd.value.length>2&&fechaEntera(dd.value))return;let v=dd.value.replace(/\D/g,'');
+    if(v.length===1&&+v>3)v='0'+v;dd.value=v.slice(0,2);if(dd.value.length===2){mm.focus();mm.select()}marca()});
+  mm.addEventListener('input',()=>{let v=mm.value.replace(/\D/g,'');if(v.length===1&&+v>1)v='0'+v;mm.value=v.slice(0,2);if(mm.value.length===2){aa.focus();aa.select()}marca()});
+  aa.addEventListener('input',()=>{aa.value=aa.value.replace(/\D/g,'').slice(0,4);marca()});
+  dd.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(fechaEntera(t))e.preventDefault()});
+  // Un separador (/ . - espacio) tras un solo dígito también pasa a la casilla siguiente
+  [[dd,mm],[mm,aa]].forEach(([a,b])=>a.addEventListener('keydown',e=>{
+    if(['/','.','-',' '].includes(e.key)){e.preventDefault();if(a.value.length===1)a.value='0'+a.value;if(a.value){b.focus();b.select()}marca()}}));
+  // Borrar con la casilla vacía vuelve a la anterior
+  [[mm,dd],[aa,mm]].forEach(([a,b])=>a.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!a.value){e.preventDefault();b.focus();b.setSelectionRange(b.value.length,b.value.length)}}));
+  aa.addEventListener('blur',()=>{if(/^\d{2}$/.test(aa.value)){const r=leerFnac(card);if(r.ok&&r.iso)aa.value=r.iso.slice(0,4)}marca()});
+  dd.addEventListener('blur',()=>{if(/^\d$/.test(dd.value)&&dd.value!=='0')dd.value='0'+dd.value;marca()});
+  mm.addEventListener('blur',()=>{if(/^\d$/.test(mm.value)&&mm.value!=='0')mm.value='0'+mm.value;marca()});
+}
+function fnacMal(){const c=[...$('filiadosContainer').children].find(card=>!leerFnac(card).ok);if(c){c.querySelector('.f-dd').focus();return true}return false}
 function setFiliados(list){
   $('filiadosContainer').innerHTML='';
   if(Array.isArray(list)&&list.length)list.forEach(p=>addFiliado(p));
@@ -494,9 +535,10 @@ const getFiliados=()=>[...$('filiadosContainer').children].map(card=>({
   nombre:card.querySelector('.f-nombre').value.trim(),
   doc:card.querySelector('.f-doc').value.trim(),
   dir:card.querySelector('.f-dir').value.trim(),
-  fnac:card.querySelector('.f-fnac').value,
+  fnac:leerFnac(card).iso||'',
+  lnac:card.querySelector('.f-lnac').value.trim(),
   tel:card.querySelector('.f-tel').value.trim()
-})).filter(p=>p.rol||p.nombre||p.doc||p.dir||p.fnac||p.tel);
+})).filter(p=>p.rol||p.nombre||p.doc||p.dir||p.fnac||p.lnac||p.tel);
 
 function tipoDoc(v){
   const d=String(v||'').toUpperCase().replace(/[\s.\-]/g,'');
@@ -511,6 +553,7 @@ function formatFiliadoTexto(p,idx){
   if(p.nombre)partes.push(p.nombre);
   if(p.doc)partes.push(tipoDoc(p.doc)+': '+p.doc.toUpperCase());
   if(p.fnac)partes.push('F.Nac: '+fES(p.fnac));
+  if(p.lnac)partes.push('L.Nac: '+p.lnac);
   if(p.dir)partes.push('Dir: '+p.dir);
   if(p.tel)partes.push('Tel: '+p.tel);
   return 'Filiado '+(idx+1)+': '+partes.join(', ');
@@ -541,6 +584,7 @@ $('f').addEventListener('submit',e=>{
   e.preventDefault();
   const inds=getInds();
   if(!inds.length){toast('Indica al menos un indicativo',1);return}
+  if(fnacMal()){toast('Revisa la fecha de nacimiento: día, mes y año (DD/MM/AAAA)',1);return}
   const calle=$('calle').value.trim(),portal=$('portal').value.trim();
   const prevR=editId?(localRecs.find(x=>x.id===editId)||recs.find(x=>x.id===editId)):null;
   const r={id:editId||('r'+Date.now()+Math.random().toString(36).slice(2,6)),fechaISO:$('fecha').value,unidad:getUnidad(),indicativos:inds,calle,portal,
