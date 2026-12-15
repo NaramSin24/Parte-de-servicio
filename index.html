@@ -734,11 +734,13 @@ function pdfSafe(t){
     return /^[\x20-\x7E\xA0-\xFF]$/.test(b)?b:'?';
   });
 }
-async function newPDF(){
-  const {PDFDocument,StandardFonts,rgb}=PDFLib;
+async function newPDF(opt){
+  opt=opt||{};
+  const {PDFDocument,StandardFonts,rgb,degrees}=PDFLib;
   const pdf=await PDFDocument.create();
   const fonts={normal:await pdf.embedFont(StandardFonts.Helvetica),bold:await pdf.embedFont(StandardFonts.HelveticaBold)};
-  const W=148*PT,H=210*PT;
+  const W=(opt.w||148)*PT,H=(opt.h||210)*PT;
+  const imgs={};if(opt.escudo)imgs.escudo=await pdf.embedPng(Uint8Array.from(atob(ESCUDO_PNG),c=>c.charCodeAt(0)));
   let page=pdf.addPage([W,H]);
   const st={font:'normal',fs:10,tc:rgb(0,0,0),dc:rgb(0,0,0),lw:0.2,dash:[]};
   const col=(r,g,b)=>rgb(r/255,(g==null?r:g)/255,(b==null?r:b)/255);
@@ -752,6 +754,9 @@ async function newPDF(){
     setLineDashPattern(a){st.dash=(a||[]).map(v=>v*PT);return d},
     addPage(){page=pdf.addPage([W,H]);return d},
     getTextWidth(t){return wMM(t)},
+    image(k,x,y,w,h){if(imgs[k])page.drawImage(imgs[k],{x:x*PT,y:H-(y+h)*PT,width:w*PT,height:h*PT});return d},
+    textRot(t,x,y){const l=pdfSafe(t);const tw=fonts[st.font].widthOfTextAtSize(l,st.fs);
+      page.drawText(l,{x:x*PT,y:H-y*PT-tw/2,size:st.fs,font:fonts[st.font],color:st.tc,rotate:degrees(90)});return d},
     splitTextToSize(text,maxW){
       const out=[];
       String(text==null?'':text).split(/\r?\n/).forEach(par=>{
@@ -980,6 +985,54 @@ function drawServicioFicha(doc, r, x, y, w, h, fichaNum, totalFichas){
   }
 }
 
+/* ===== Plantilla oficial «Nota de servici» (PLV-16), A5 apaisado; medidas en mm desde la esquina de la nota ===== */
+const ESCUDO_PNG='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';
+function drawNotaServici(doc,r,ox,oy){
+  const X=v=>ox+v,Y=v=>oy+v;
+  const lab=(t,x,y,sz,neg)=>{doc.setFont('helvetica',neg?'bold':'normal');doc.setFontSize(sz);doc.setTextColor(26,26,26);doc.text(t,X(x),Y(y))};
+  const val=(t,x,y,sz,max)=>{t=String(t==null?'':t).trim();if(!t||t==='-')return;doc.setFont('helvetica','bold');doc.setFontSize(sz||9);doc.setTextColor(13,38,115);
+    let l=doc.splitTextToSize(t,max||60)[0]||'';if(l!==t&&max){while(l&&doc.getTextWidth(l+'…')>max)l=l.slice(0,-1);l+='…'}doc.text(l,X(x),Y(y))};
+  const ln=(x1,y1,x2,y2,w)=>{doc.setDrawColor(26,26,26);doc.setLineWidth(w||0.32);doc.setLineDashPattern([],0);doc.line(X(x1),Y(y1),X(x2),Y(y2))};
+  // Cabecera
+  doc.image('escudo',X(14.5),Y(9.6),9.6,10.6);
+  lab('AJUNTAMENT DE VALÈNCIA',26.3,15.2,12.2,true);lab('POLICIA LOCAL',26.5,20.2,8.4);
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(26,26,26);doc.text('NOTA DE SERVICI',X(189),Y(14.5),{align:'right'});
+  lab('TIPUS DE SERVICI',19.6,28.6,12.2,true);lab('Data:',143.5,28.4,11.5);val(fES(r.fechaISO),155,28.4,10,32);
+  // Tabla
+  const L=18.2,R=191.2,F=[30.2,38.0,45.9,53.8,61.6,69.5];
+  F.forEach(y=>ln(L,y,R,y));ln(L,30.2,L,125);ln(R,30.2,R,125);ln(L,125,R,125);
+  const calle=r.calle!=null&&r.calle!==''?r.calle:(r.lugar||''),num=r.calle!=null&&r.calle!==''?(r.portal||''):'';
+  const celdas=[
+    [30.2,[[L,'POLICIA/ES NÚM/S',(r.indicativos||[]).join(' / '),89],[109.6,'UNITAT'],[147.0,'DISTRICTE']]],
+    [38.0,[[L,"HORA D'INICI",r.hi,50],[72.0,'HORA FINAL',r.hf&&r.hf!=='--:--'?r.hf:'',47],[122.0,'INDICATIU',r.unidad,66]]],
+    [45.9,[[L,'C,/ AV,PL',calle,72],[93.4,'NÚM.',num,14],[109.9,'DISTRICTE'],[145.7,'COD. POLO',r.sire,42]]],
+    [53.8,[[L,'PERSONES IDENTIFICADES'],[84.8,'PERSONES DENTINGUDES'],[128.6,'PATRULLES DE SUPORT']]],
+    [61.6,[[L,'DENÚNCIES TRÀNSIT'],[85.0,'GRUES'],[135.0,'ESTABLIMENTS']]]
+  ];
+  celdas.forEach(([y,cs])=>cs.forEach(([x,t,v,max],i)=>{if(i)ln(x,y,x,y+7.85);lab(t,x+1.3,y+2.9,6.6);if(v)val(v,x+1.6,y+6.6,9,max)}));
+  // Observacions
+  const OX=25.9;ln(OX,69.5,OX,125);
+  doc.setFont('helvetica','bold');doc.setFontSize(8.6);doc.setTextColor(26,26,26);doc.textRot('O B S E R V A C I O N S',X(22.9),Y(97.2));
+  const RAY=[69.5,76.4,83.3,90.1,96.9,103.8,110.6,117.4];RAY.slice(1).forEach(y=>ln(OX,y,R,y,0.22));
+  const ancho=R-OX-3.2,fils=r.filiados||[];
+  const montar=()=>{const a=lineasJust(doc,r.actuacion,ancho);fils.forEach((p,i)=>a.push(...lineasJust(doc,formatFiliadoTexto(p,i),ancho)));return a};
+  let k=1,lines=[];
+  for(const [kk,sz] of [[1,8.6],[2,6.6],[3,4.9]]){doc.setFont('helvetica','normal');doc.setFontSize(sz);k=kk;lines=montar();if(lines.length<=7*kk)break}
+  const cap=7*k;if(lines.length>cap){lines=lines.slice(0,cap);const u=lines[cap-1];u.t=u.t.replace(/.{0,3}$/,'...');u.fin=true}
+  doc.setTextColor(13,38,115);const h=6.84/k;
+  lines.forEach((o,i)=>{const fila=Math.floor(i/k),sub=i%k;lineaJust(doc,o,X(OX+1.5),Y(RAY[fila]+(sub+1)*h-h*0.2),ancho)});
+  // Horas extras
+  lab('GENERA HORES EXTRES:',OX+1.3,122.6,10.6);
+  doc.setDrawColor(26,26,26);doc.setLineWidth(0.28);doc.rect(X(79.6),Y(119.7),3.2,3.2);
+  if(r.hx){doc.setDrawColor(13,38,115);doc.setLineWidth(0.45);doc.line(X(80.2),Y(121.3),X(81.0),Y(122.4));doc.line(X(81.0),Y(122.4),X(82.6),Y(119.4))}
+  lab('SÍ',84.6,122.6,10.6);
+  // Pie
+  lab('31.42-108',19.0,135.6,7);
+  doc.setDrawColor(26,26,26);doc.setLineWidth(0.25);doc.rect(X(180.0),Y(131.0),12.6,9.6);
+  doc.setFont('helvetica','normal');doc.setFontSize(7.6);doc.setTextColor(26,26,26);
+  doc.text('PLV-16',X(186.3),Y(134.6),{align:'center'});doc.text('Agost-24',X(186.3),Y(137.7),{align:'center'});
+}
+
 /* Texto justificado en el PDF: se reparten los espacios en cada línea salvo la última de cada párrafo */
 function lineasJust(doc,texto,w){const out=[];
   String(texto||'').split(/\r?\n/).forEach(par=>{const L=doc.splitTextToSize(par,w);if(!L.length)L.push('');L.forEach((t,i)=>out.push({t:String(t).replace(/\s+$/,''),fin:i===L.length-1}))});
@@ -1004,27 +1057,15 @@ function drawHorasExtras(doc,r,x,y,w,h){
 async function exportPDFraw(share){
   const list=paraExportar();
   if(!list.length){toast('No hay actuaciones para exportar',1);return}
-  // Tamaño A5 vertical (148mm x 210mm) con 2 servicios por página
-  const doc=await newPDF();
-  const pageW=148, pageH=210;
-  const marginX=5, marginTop=5, marginBottom=5, gap=4;
-  const slotW=pageW-marginX*2;
-  const slotH=(pageH-marginTop-marginBottom-gap)/2;
-
+  // Folio A4 vertical con dos «Notes de servici» (plantilla PLV-16, A5 apaisado a tamaño real)
+  const doc=await newPDF({w:210,h:297,escudo:true});
   for(let i=0;i<list.length;i++){
-    if(i>0 && i%2===0)doc.addPage('a5','portrait');
-    const slotIdx=i%2;
-    const y=marginTop+slotIdx*(slotH+gap);
-    drawServicioFicha(doc, list[i], marginX, y, slotW, slotH, i+1, list.length);
-    drawHorasExtras(doc, list[i], marginX, y, slotW, slotH);
-
-    if(slotIdx===0 && i+1<list.length){
-      const sepY=marginTop+slotH+gap/2;
-      doc.setDrawColor(148,163,184);
-      doc.setLineDashPattern([2,2],0);
-      doc.setLineWidth(0.25);
-      doc.line(marginX, sepY, pageW-marginX, sepY);
-      doc.setLineDashPattern([],0);
+    if(i>0 && i%2===0)doc.addPage();
+    const slot=i%2;
+    drawNotaServici(doc, list[i], 0, slot*148.5);
+    if(slot===0 && i+1<list.length){
+      doc.setDrawColor(148,163,184);doc.setLineDashPattern([2,2],0);doc.setLineWidth(0.25);
+      doc.line(6, 148.5, 204, 148.5);doc.setLineDashPattern([],0);
     }
   }
 
