@@ -352,7 +352,7 @@ input.ck{width:20px;height:20px;margin:0;accent-color:var(--ac)}
     </div>
     <div class="bar" style="margin-top:10px">
       <button class="pri" id="pdf">Exportar PDF</button>
-      <button id="vistaFicha">Vista ficha / Imprimir</button>
+      <button id="vistaFicha">Ver / Imprimir PDF</button>
       <button id="pdfShare">Compartir PDF</button>
       <button id="csv">Exportar CSV</button>
       <button id="copy">Copiar parte</button>
@@ -1128,11 +1128,11 @@ function sendMailTexto(){
   if(r.cortado)toast('Parte recortado: usa Compartir PDF para el completo',1);
 }
 $('pdf').onclick=()=>exportPDF(false);
-$('vistaFicha').onclick=openFichaPreview;
+$('vistaFicha').onclick=()=>exportPDF(false);
 $('fichaPreviewClose').onclick=()=>$('fichaPreviewModal').classList.remove('on');
 $('fichaPreviewPdf').onclick=()=>{$('fichaPreviewModal').classList.remove('on');exportPDF(false)};
 $('pdfShare').onclick=()=>exportPDF(true);
-$('csv').onclick=exportCSV;$('copy').onclick=copyParte;$('sendWa').onclick=sendWhatsApp;$('sendMail').onclick=sendMail;$('print').onclick=()=>window.print();
+$('csv').onclick=exportCSV;$('copy').onclick=copyParte;$('sendWa').onclick=sendWhatsApp;$('sendMail').onclick=sendMail;$('print').onclick=()=>{toast('Se abre el PDF: pulsa «Abrir» y después compartir → Imprimir');exportPDF(false)};
 $('clearAll').onclick=()=>{if(modo==='grupo')return;if(!localRecs.length){toast('No hay actuaciones que borrar',1);return}ask('¿Vaciar turno?','Se eliminarán de este móvil las '+localRecs.length+' actuaciones de "'+sala+'".'+(grupoActivo()?' Las copias del grupo se borran solas a los 7 días.':''),()=>{localRecs=[];sel.clear();persist();verDatos();render();toast('Turno vaciado')})};
 $('mNo').onclick=closeAsk;
 $('txtClose').onclick=()=>$('txtModal').classList.remove('on');
@@ -1329,6 +1329,20 @@ $('fecha').value=today();
 $('hi').value=nowHM();
 setInds([]);
 fillCalles();
+/* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
+const APP_VER='2026-12-15c';
+async function comprobarVersion(){try{
+  const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
+  const m=t.match(/const APP_VER='([^']+)'/);
+  if(m&&m[1]!==APP_VER&&!document.getElementById('avisoVer')){
+    const d=document.createElement('div');d.id='avisoVer';
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;background:#2563eb;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px #0006;font-size:14px';
+    d.innerHTML='<span style="flex:1">Hay una versión nueva de la app.</span><button style="background:#fff;color:#1e3a8a;border:0;border-radius:9px;padding:8px 12px;font-weight:700">Actualizar</button>';
+    d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
+}catch(e){}}
+setTimeout(comprobarVersion,1500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)comprobarVersion()});
+
 load();
 pintaModo();
 render();
