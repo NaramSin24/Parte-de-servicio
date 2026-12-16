@@ -781,11 +781,12 @@ function render(){
   $('count').textContent=(list.length===recs.length?recs.length+' registros':list.length+' de '+recs.length)+(nSel?' · '+nSel+' marcados':'');
   $('ckAll').checked=list.length>0&&nSel===list.length;$('ckAll').indeterminate=nSel>0&&nSel<list.length;
   const tA=turnoAhora(),hayF=!!($('q').value.trim()||$('fu').value||(turnoElegido&&turnoElegido!==tA));
-  $('filtroAviso').classList.toggle('on',hayF&&recs.length>0);
+  $('filtroAviso').classList.toggle('on',hayF&&list.length>0&&list.length<recs.length);
   $('filtroTxt').textContent='Hay un filtro puesto: se ven '+list.length+' de '+recs.length+' partes.';
   const enG=new Set(grupoRecs.map(x=>x.id));
-  $('empty').style.display=recs.length?'none':'block';
-  $('empty').textContent=modo==='grupo'?'Todavía no hay partes del grupo en los últimos 7 días.':'Todavía no hay actuaciones en este turno. Rellena el formulario y pulsa Guardar actuación.';
+  $('empty').style.display=list.length?'none':'block';
+  if(!recs.length)$('empty').textContent=modo==='grupo'?'Todavía no hay partes del grupo en los últimos 7 días.':'Todavía no hay actuaciones en este turno. Rellena el formulario y pulsa Guardar actuación.';
+  else $('empty').innerHTML=(turnoElegido?'No hay partes de <b>'+esc(noche(turnoElegido))+'</b>.':'Ningún parte coincide con el filtro.')+'<br>Hay <b>'+recs.length+'</b> parte'+(recs.length>1?'s':'')+' de otras noches.<br><button type="button" class="pri" style="margin-top:12px;min-height:48px;width:100%;max-width:300px" onclick="$(\'filtroQuitar\').click()">Ver todos los partes</button>';
   $('tb').innerHTML=list.map(r=>{
     const fils=r.filiados||[];
     const filHtml=fils.length?`<div class="fil-in-act">${fils.map((p,i)=>`<div>${esc(formatFiliadoTexto(p,i))}</div>`).join('')}</div>`:'';
@@ -1489,7 +1490,7 @@ $('hi').value=nowHM();
 setInds([]);
 fillCalles();
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-16b';
+const APP_VER='2026-12-16c';
 async function comprobarVersion(){try{
   const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
   const m=t.match(/const APP_VER='([^']+)'/);
