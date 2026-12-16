@@ -263,6 +263,10 @@ input.ck{width:20px;height:20px;margin:0;accent-color:var(--ac)}
   header{padding-left:12px;padding-right:12px}
   .ficha-grid,.ficha-grid-2{grid-template-columns:1fr}
 }
+/* Solo dos botones de salida: Exportar PDF y WhatsApp (los demás quedan ocultos, no borrados) */
+.bar.acciones>button:not(#pdf):not(#sendWa){display:none!important}
+.bar.acciones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bar.acciones button{min-height:50px;font-size:15px;width:100%;margin:0!important}
 /* ===== Ajustes para móvil (Android e iPhone) ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{max-width:100%;overflow-x:clip}
@@ -418,7 +422,7 @@ tr.nuevo{outline:2px solid var(--ok);outline-offset:-2px}
       <button id="pdfShare">Compartir PDF</button>
       <button id="csv">Exportar CSV</button>
       <button id="copy">Copiar parte</button>
-      <button id="sendWa">Enviar por WhatsApp</button>
+      <button id="sendWa" style="background:#15803d;border-color:#15803d">Enviar por WhatsApp</button>
       <button id="sendMail">✉️ Enviar PDF por correo</button>
       <button id="print">Imprimir</button>
       <button id="marcarImp" style="display:none">🖨 Marcar impresos</button>
@@ -1490,7 +1494,7 @@ $('hi').value=nowHM();
 setInds([]);
 fillCalles();
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-16c';
+const APP_VER='2026-12-16d';
 async function comprobarVersion(){try{
   const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
   const m=t.match(/const APP_VER='([^']+)'/);
