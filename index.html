@@ -402,7 +402,7 @@ tr.nuevo{outline:3px solid var(--ok)}
       <select id="unidad"><option>5-40</option><option>5-41</option><option>5-50</option><option>5-51</option><option>5-52</option><option value="__M">Manual...</option></select>
       <input id="unidadMan" placeholder="Escribe la unidad o patrulla" style="display:none;margin-top:6px">
 
-      <label>NIP</label>
+      <label>Número de identificación profesional</label>
       <div id="inds"></div>
       <button type="button" class="sm" id="addInd" style="margin-top:6px">+ Añadir NIP</button>
 
@@ -560,7 +560,7 @@ function addInd(v=''){
   if($('inds').children.length>=2){const b=document.createElement('button');b.type='button';b.className='fit sm dan';b.textContent='Quitar';b.onclick=()=>w.remove();w.firstChild.appendChild(b)}
   $('inds').appendChild(w);
 }
-function setInds(list){$('inds').innerHTML='';const n=Math.max(1,list.length);for(let k=0;k<n;k++)addInd(list[k]||'')}
+function setInds(list){$('inds').innerHTML='';const n=Math.max(2,list.length);for(let k=0;k<n;k++)addInd(list[k]||'')}
 const getInds=()=>[...$('inds').children].map(w=>{const v=w.querySelector('select').value;return v==='__M'?w.querySelector('.indman').value.trim():v}).filter(Boolean);
 
 /* Personas filiadas */
@@ -1489,7 +1489,7 @@ $('fecha').value=today();
 $('hi').value=nowHM();
 setInds([]);
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-16i';
+const APP_VER='2026-12-16j';
 async function comprobarVersion(){try{
   const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
   const m=t.match(/const APP_VER='([^']+)'/);
