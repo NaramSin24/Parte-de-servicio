@@ -557,6 +557,10 @@ function addFiliado(data={}){
     <div class="fnac3"><input type="text" class="f-dd" inputmode="numeric" placeholder="DD" autocomplete="off" value="${esc(fnacParte(data.fnac,2))}"><span>/</span><input type="text" class="f-mm" inputmode="numeric" maxlength="2" placeholder="MM" autocomplete="off" value="${esc(fnacParte(data.fnac,1))}"><span>/</span><input type="text" class="f-aa" inputmode="numeric" maxlength="4" placeholder="AAAA" autocomplete="off" value="${esc(fnacParte(data.fnac,0))}"></div>
     <label>Lugar de nacimiento</label>
     <input type="text" class="f-lnac" placeholder="Localidad, provincia o país" value="${esc(data.lnac||'')}">
+    <label>Nombre del padre</label>
+    <input type="text" class="f-padre" placeholder="Nombre del padre" value="${esc(data.padre||'')}">
+    <label>Nombre de la madre</label>
+    <input type="text" class="f-madre" placeholder="Nombre de la madre" value="${esc(data.madre||'')}">
     <label>Teléfono</label>
     <input type="tel" class="f-tel" placeholder="Teléfono" value="${esc(data.tel||'')}">
   `;
@@ -608,8 +612,10 @@ const getFiliados=()=>[...$('filiadosContainer').children].map(card=>({
   dir:card.querySelector('.f-dir').value.trim(),
   fnac:leerFnac(card).iso||'',
   lnac:card.querySelector('.f-lnac').value.trim(),
+  padre:card.querySelector('.f-padre').value.trim(),
+  madre:card.querySelector('.f-madre').value.trim(),
   tel:card.querySelector('.f-tel').value.trim()
-})).filter(p=>p.rol||p.nombre||p.doc||p.dir||p.fnac||p.lnac||p.tel);
+})).filter(p=>p.rol||p.nombre||p.doc||p.dir||p.fnac||p.lnac||p.padre||p.madre||p.tel);
 
 function tipoDoc(v){
   const d=String(v||'').toUpperCase().replace(/[\s.\-]/g,'');
@@ -625,6 +631,8 @@ function formatFiliadoTexto(p,idx){
   if(p.doc)partes.push(tipoDoc(p.doc)+': '+p.doc.toUpperCase());
   if(p.fnac)partes.push('F.Nac: '+fES(p.fnac));
   if(p.lnac)partes.push('L.Nac: '+p.lnac);
+  if(p.padre)partes.push('Padre: '+p.padre);
+  if(p.madre)partes.push('Madre: '+p.madre);
   if(p.dir)partes.push('Dir: '+p.dir);
   if(p.tel)partes.push('Tel: '+p.tel);
   return 'Filiado '+(idx+1)+': '+partes.join(', ');
@@ -1444,7 +1452,7 @@ $('fecha').value=today();
 $('hi').value=nowHM();
 setInds([]);
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-16e';
+const APP_VER='2026-12-16f';
 async function comprobarVersion(){try{
   const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
   const m=t.match(/const APP_VER='([^']+)'/);
