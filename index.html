@@ -398,9 +398,12 @@ tr.nuevo{outline:3px solid var(--ok)}
       <label for="fecha">Fecha</label>
       <div class="row"><input type="date" id="fecha" required><button type="button" class="fit sm" id="hoy">Hoy</button></div>
 
-      <label for="unidad">Unidad / Patrulla</label>
+      <label for="ud">Unidad</label>
+      <select id="ud"><option>1ª Unidad</option><option>2ª Unidad</option><option>3ª Unidad</option><option>4ª Unidad</option><option>5ª Unidad</option><option>6ª Unidad</option><option>7ª Unidad</option></select>
+
+      <label for="unidad">Indicativo</label>
       <select id="unidad"><option>5-40</option><option>5-41</option><option>5-50</option><option>5-51</option><option>5-52</option><option value="__M">Manual...</option></select>
-      <input id="unidadMan" placeholder="Escribe la unidad o patrulla" style="display:none;margin-top:6px">
+      <input id="unidadMan" placeholder="Escribe el indicativo" style="display:none;margin-top:6px">
 
       <label>Número de identificación profesional</label>
       <div id="inds"></div>
@@ -446,7 +449,7 @@ tr.nuevo{outline:3px solid var(--ok)}
     <div class="bar">
       <input id="q" placeholder="Filtrar por unidad, calle o SIRE...">
       <select id="turnoSel"></select>
-      <select id="fu"><option value="">Todas las unidades</option></select>
+      <select id="fu"><option value="">Todos los indicativos</option></select>
       <span id="count" style="color:var(--mut);font-size:13px"></span>
     </div>
     <div class="bar" id="modoBar" style="margin-top:10px;display:none">
@@ -469,7 +472,7 @@ tr.nuevo{outline:3px solid var(--ok)}
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th class="ck"><input type="checkbox" class="ck" id="ckAll" title="Seleccionar todos"></th><th>Fecha</th><th>Unidad</th><th>NIP</th><th>Hora</th><th>Lugar</th><th>SIRE</th><th>Actuación</th><th class="act"></th></tr></thead>
+        <thead><tr><th class="ck"><input type="checkbox" class="ck" id="ckAll" title="Seleccionar todos"></th><th>Fecha</th><th>Indicativo</th><th>NIP</th><th>Hora</th><th>Lugar</th><th>SIRE</th><th>Actuación</th><th class="act"></th></tr></thead>
         <tbody id="tb"></tbody>
       </table>
     </div>
@@ -725,7 +728,7 @@ function irA(id){const el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block
 function construir(){
   const calle=$('calle').value.trim(),portal=$('portal').value.trim();
   const prevR=editId?(localRecs.find(x=>x.id===editId)||recs.find(x=>x.id===editId)):null;
-  return {id:editId||('r'+Date.now()+Math.random().toString(36).slice(2,6)),fechaISO:$('fecha').value,unidad:getUnidad(),indicativos:getInds(),calle,portal,
+  return {id:editId||('r'+Date.now()+Math.random().toString(36).slice(2,6)),fechaISO:$('fecha').value,ud:$('ud').value,unidad:getUnidad(),indicativos:getInds(),calle,portal,
     lugar:portal?calle+', '+portal:calle,hi:$('hi').value,hf:$('hf').value||'--:--',sire:$('sire').value.trim()||'-',actuacion:$('act').value.trim(),filiados:getFiliados(),hx:$('hx').checked,ts:Date.now(),autor:(prevR&&prevR.autor)||G.autor||'',dev:(prevR&&prevR.dev)||DEV};
 }
 const noche=t=>'la noche del '+fES(t)+' al '+fES(addDays(t,1));
@@ -752,7 +755,7 @@ function guardar(r){
   verDatos();render();
   const fin=()=>{clearTimeout(tResaltar);tResaltar=setTimeout(()=>{resaltar=null;render()},8000)};
   aviso({tipo:'ok',ico:'✔',titulo:editando?'Parte actualizado':'Parte guardado',
-    html:'<div class="res"><b>'+fES(r.fechaISO)+' · '+esc(r.hi)+(r.hf!=='--:--'?' a '+esc(r.hf):'')+'</b><br>'+esc(r.lugar)+'<br>NIP: '+esc(r.indicativos.join(' / '))+'</div>'+(grupoActivo()?'<p class="sub" id="avisoSub">Subiendo al grupo…</p>':''),
+    html:'<div class="res"><b>'+fES(r.fechaISO)+' · '+esc(r.hi)+(r.hf!=='--:--'?' a '+esc(r.hf):'')+'</b><br>'+esc(r.lugar)+'<br>'+esc((r.ud?r.ud+' · ':'')+'Indicativo '+r.unidad)+'<br>NIP: '+esc(r.indicativos.join(' / '))+'</div>'+(grupoActivo()?'<p class="sub" id="avisoSub">Subiendo al grupo…</p>':''),
     botones:[{t:'Ver en la lista',cls:'pri',fn:()=>{fin();const tr=document.querySelector('tr[data-rid="'+CSS.escape(r.id)+'"]');if(tr)tr.scrollIntoView({behavior:'smooth',block:'center'})}},
              {t:'Escribir otro parte',fn:()=>{fin();window.scrollTo({top:0,behavior:'smooth'})}}]});
   if(grupoActivo())subirParte(r,true).then(ok=>{persist();const x=$('avisoSub');
@@ -760,10 +763,13 @@ function guardar(r){
     verDatos();render();cargarGrupo(true)});
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();intentarGuardar(false)});
+/* La unidad elegida se recuerda en el móvil (de serie, 5ª) */
+try{$('ud').value=localStorage.getItem('parte_ud')||'5ª Unidad'}catch(e){$('ud').value='5ª Unidad'}
+$('ud').addEventListener('change',()=>{try{localStorage.setItem('parte_ud',$('ud').value)}catch(e){}});
 
 /* ===== Borrador automático: lo escrito no se pierde aunque se cierre la app ===== */
 const BK=()=>key()+'_borrador';let tBor=null;
-const snapshot=()=>({fecha:$('fecha').value,unidad:getUnidad(),inds:getInds(),calle:$('calle').value,portal:$('portal').value,hi:$('hi').value,hf:$('hf').value,sire:$('sire').value,act:$('act').value,filiados:getFiliados(),hx:$('hx').checked,ts:Date.now()});
+const snapshot=()=>({fecha:$('fecha').value,ud:$('ud').value,unidad:getUnidad(),inds:getInds(),calle:$('calle').value,portal:$('portal').value,hi:$('hi').value,hf:$('hf').value,sire:$('sire').value,act:$('act').value,filiados:getFiliados(),hx:$('hx').checked,ts:Date.now()});
 function escribirBorrador(){if(editId)return;try{if(formVacio())localStorage.removeItem(BK());else localStorage.setItem(BK(),JSON.stringify(snapshot()))}catch(e){}}
 function guardarBorrador(){clearTimeout(tBor);tBor=setTimeout(escribirBorrador,400)}
 function borrarBorrador(){clearTimeout(tBor);try{localStorage.removeItem(BK())}catch(e){}}
@@ -771,7 +777,7 @@ function borrarBorrador(){clearTimeout(tBor);try{localStorage.removeItem(BK())}c
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(tBor);escribirBorrador()}});
 addEventListener('pagehide',()=>{clearTimeout(tBor);escribirBorrador()});
 function recuperarBorrador(){let b=null;try{b=JSON.parse(localStorage.getItem(BK()))}catch(e){}if(!b)return;
-  $('fecha').value=b.fecha||today();setUnidad(b.unidad||'5-40');setInds(b.inds||[]);$('calle').value=b.calle||'';$('portal').value=b.portal||'';
+  $('fecha').value=b.fecha||today();if(b.ud)$('ud').value=b.ud;setUnidad(b.unidad||'5-40');setInds(b.inds||[]);$('calle').value=b.calle||'';$('portal').value=b.portal||'';
   $('hi').value=b.hi||nowHM();$('hf').value=b.hf||'';$('sire').value=b.sire||'';$('act').value=b.act||'';setFiliados(b.filiados||[]);$('hx').checked=!!b.hx;
   fechaTocada=hiTocada=true;$('borradorAviso').classList.add('on')}
 $('borradorDesc').onclick=()=>aviso({tipo:'warn',ico:'🗑',titulo:'¿Descartar este parte?',html:'Se borrará lo escrito y <b>no se guardará</b>.',
@@ -787,7 +793,7 @@ $('addInd').onclick=()=>addInd('');
 function edit(id){
   const r=recs.find(x=>x.id===id);if(!r)return;
   if(!esMio(r)){toast('Solo quien escribió el parte puede modificarlo',1);return}
-  editId=id;$('fecha').value=r.fechaISO;setUnidad(r.unidad);setInds(r.indicativos);
+  editId=id;$('fecha').value=r.fechaISO;if(r.ud)$('ud').value=r.ud;setUnidad(r.unidad);setInds(r.indicativos);
   $('calle').value=r.calle;$('portal').value=r.portal||'';$('hi').value=r.hi;$('hf').value=r.hf==='--:--'?'':r.hf;
   $('sire').value=r.sire==='-'?'':r.sire;$('act').value=r.actuacion;
   setFiliados(r.filiados||[]);$('hx').checked=!!r.hx;
@@ -823,7 +829,7 @@ function filtered(){
   const q=norm($('q').value),u=$('fu').value,t=turnoElegido;
   return sorted().filter(r=>{
     const filStr=(r.filiados||[]).map((p,i)=>formatFiliadoTexto(p,i)).join(' ');
-    return (!t||turnoDe(r)===t)&&(!u||r.unidad===u)&&(!q||norm([r.unidad,r.indicativos.join(' '),r.lugar,r.sire,r.actuacion,filStr].join(' ')).includes(q));
+    return (!t||turnoDe(r)===t)&&(!u||r.unidad===u)&&(!q||norm([r.ud||'',r.unidad,r.indicativos.join(' '),r.lugar,r.sire,r.actuacion,filStr].join(' ')).includes(q));
   });
 }
 function render(){
@@ -849,7 +855,7 @@ function render(){
     const pend=modo==='grupo'&&!enG.has(r.id)?'<span class="pend">⏳ Pendiente de subir al grupo</span>':'';
     const sub=modo==='local'&&grupoActivo()?(r.subErr?'<span class="autor" style="color:var(--bad)">⚠ Sin subir al grupo</span>':(r.sub?'<span class="autor">👥 En el grupo</span>':'')):'';
     const acc=mio?`<button class="sm" onclick="edit('${r.id}')">Editar</button> <button class="sm dan" onclick="del('${r.id}')">Borrar</button>`:'';
-    return `<tr data-rid="${esc(r.id)}"${r.id===resaltar?' class="nuevo"':''}><td class="ck"><input type="checkbox" class="ck" data-id="${esc(r.id)}" ${sel.has(r.id)?'checked':''}></td><td class="nw" data-l="Fecha">${fES(r.fechaISO)}</td><td class="uni"><b>${esc(r.unidad)}</b>${aut}${r.hx?'<span class="hx">⏱ Horas extras</span>':''}${imp}${sub}${pend}</td><td data-l="NIP">${esc(r.indicativos.join(' / '))}</td><td class="nw" data-l="Hora">${esc(r.hi)} - ${esc(r.hf)}</td><td data-l="Lugar">${esc(r.lugar)}</td><td data-l="SIRE">${esc(r.sire)}</td><td class="txt"><div>${esc(r.actuacion)}</div>${filHtml}</td><td class="act nw">${acc}</td></tr>`;
+    return `<tr data-rid="${esc(r.id)}"${r.id===resaltar?' class="nuevo"':''}><td class="ck"><input type="checkbox" class="ck" data-id="${esc(r.id)}" ${sel.has(r.id)?'checked':''}></td><td class="nw" data-l="Fecha">${fES(r.fechaISO)}</td><td class="uni"><b>${esc(r.unidad)}</b>${r.ud?' <span style="color:var(--mut);font-size:13px">· '+esc(r.ud)+'</span>':''}${aut}${r.hx?'<span class="hx">⏱ Horas extras</span>':''}${imp}${sub}${pend}</td><td data-l="NIP">${esc(r.indicativos.join(' / '))}</td><td class="nw" data-l="Hora">${esc(r.hi)} - ${esc(r.hf)}</td><td data-l="Lugar">${esc(r.lugar)}</td><td data-l="SIRE">${esc(r.sire)}</td><td class="txt"><div>${esc(r.actuacion)}</div>${filHtml}</td><td class="act nw">${acc}</td></tr>`;
   }).join('');
   $('tb').querySelectorAll('input.ck').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);render()});
 }
@@ -1195,7 +1201,7 @@ function drawNotaServici(doc,r,ox,oy,parte){
   F.forEach(y=>ln(L,y,R,y));ln(L,30.2,L,125);ln(R,30.2,R,125);ln(L,125,R,125);
   const calle=r.calle!=null&&r.calle!==''?r.calle:(r.lugar||''),num=r.calle!=null&&r.calle!==''?(r.portal||''):'';
   const celdas=[
-    [30.2,[[L,'POLICIA/ES NÚM/S',(r.indicativos||[]).join(' / '),89],[109.6,'UNITAT'],[147.0,'DISTRICTE']]],
+    [30.2,[[L,'POLICIA/ES NÚM/S',(r.indicativos||[]).join(' / '),89],[109.6,'UNITAT',r.ud||'',35],[147.0,'DISTRICTE']]],
     [38.0,[[L,"HORA D'INICI",r.hi,50],[72.0,'HORA FINAL',r.hf&&r.hf!=='--:--'?r.hf:'',47],[122.0,'INDICATIU',r.unidad,66]]],
     [45.9,[[L,'C,/ AV,PL',calle,72],[93.4,'NÚM.',num,14],[109.9,'DISTRICTE'],[145.7,'COD. POLO',r.sire,42]]],
     [53.8,[[L,'PERSONES IDENTIFICADES'],[84.8,'PERSONES DENTINGUDES'],[128.6,'PATRULLES DE SUPORT']]],
@@ -1293,10 +1299,10 @@ async function exportPDFraw(share){
 }
 function exportCSV(){
   const list=paraExportar();if(!list.length){toast('No hay actuaciones para exportar',1);return}
-  const h=['Fecha','Turno','Unidad','NIP','Hora inicio','Hora fin','Lugar','SIRE','Actuación','Personas filiadas','Horas extras'];
+  const h=['Fecha','Turno','Unidad','Indicativo','NIP','Hora inicio','Hora fin','Lugar','SIRE','Actuación','Personas filiadas','Horas extras'];
   const rows=list.map(r=>{
     const filStr=(r.filiados||[]).map((p,i)=>formatFiliadoTexto(p,i)).join(' // ');
-    return [fES(r.fechaISO),'NOCHE',r.unidad,r.indicativos.join(' / '),r.hi,r.hf,r.lugar,r.sire,r.actuacion.replace(/\r?\n/g,' '),filStr,r.hx?'SÍ':''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';');
+    return [fES(r.fechaISO),'NOCHE',r.ud||'',r.unidad,r.indicativos.join(' / '),r.hi,r.hf,r.lugar,r.sire,r.actuacion.replace(/\r?\n/g,' '),filStr,r.hx?'SÍ':''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';');
   });
   const csvTxt=[h.join(';'),...rows].join('\n');
   const blob=new Blob(['\uFEFF'+csvTxt],{type:'text/csv;charset=utf-8;'});
@@ -1306,7 +1312,7 @@ function exportCSV(){
 }
 function buildParteTxt(list){
   return ['PARTE OPERATIVO VALENCIA - TURNO: NOCHE','',...list.map((r,i)=>{
-    let line=`${i+1}. ${fES(r.fechaISO)} | Unidad ${r.unidad} | NIP ${r.indicativos.join(' / ')}\n   Hora: ${r.hi} - ${r.hf} | SIRE: ${r.sire}\n   Lugar: ${r.lugar}\n   Actuación: ${r.actuacion}`;
+    let line=`${i+1}. ${fES(r.fechaISO)} | ${r.ud?r.ud+' | ':''}Indicativo ${r.unidad} | NIP ${r.indicativos.join(' / ')}\n   Hora: ${r.hi} - ${r.hf} | SIRE: ${r.sire}\n   Lugar: ${r.lugar}\n   Actuación: ${r.actuacion}`;
     if(r.hx)line+='\n   [X] GENERA HORAS EXTRAS';
     if(r.filiados&&r.filiados.length){
       line+='\n   '+r.filiados.map((p,idx)=>formatFiliadoTexto(p,idx)).join('\n   ');
@@ -1477,7 +1483,7 @@ $('gSalir').onclick=()=>{if(!confirm('¿Salir del grupo en este móvil? Tus part
   G={};localStorage.removeItem(GK);gKey=gId=null;gKeyDe='';grupoRecs=[];localRecs.forEach(r=>{delete r.sub;delete r.subErr});persist();$('grpModal').classList.remove('on');setModo('local');toast('Has salido del grupo')};
 
 /* Unidades */
-$('fu').innerHTML='<option value="">Todas las unidades</option>'+UNIDADES.map(u=>`<option>${esc(u)}</option>`).join('');
+$('fu').innerHTML='<option value="">Todos los indicativos</option>'+UNIDADES.map(u=>`<option>${esc(u)}</option>`).join('');
 
 /* Reloj e inicio */
 function tick(){
@@ -1489,7 +1495,7 @@ $('fecha').value=today();
 $('hi').value=nowHM();
 setInds([]);
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-16j';
+const APP_VER='2026-12-16k';
 async function comprobarVersion(){try{
   const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
   const m=t.match(/const APP_VER='([^']+)'/);
