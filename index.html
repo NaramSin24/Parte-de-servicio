@@ -267,6 +267,10 @@ input.ck{width:20px;height:20px;margin:0;accent-color:var(--ac)}
 .bar.acciones>button:not(#pdf):not(#sendWa){display:none!important}
 .bar.acciones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bar.acciones button{min-height:50px;font-size:15px;width:100%;margin:0!important}
+/* Casilla «Seleccionar todos» (en móvil la cabecera de la tabla no se ve) */
+.selTodos{display:none;align-items:center;gap:12px;margin:12px 0 2px;padding:10px 12px;border:2px solid #fff;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
+.selTodos input{width:26px!important;height:26px;margin:0;accent-color:var(--ac)}
+@media(max-width:900px){.selTodos.on{display:flex}}
 /* Autocompletado de calles */
 .calleWrap{position:relative}
 #calle{scroll-margin-top:130px}
@@ -470,6 +474,7 @@ tr.nuevo{outline:3px solid var(--ok)}
       <button id="marcarImp" style="display:none">🖨 Marcar impresos</button>
       <button class="dan" id="clearAll" style="margin-left:auto">Vaciar turno</button>
     </div>
+    <label class="selTodos" id="selTodos"><input type="checkbox" id="ckAll2"><span id="selTxt">Seleccionar todos</span></label>
     <div class="table-wrap">
       <table>
         <thead><tr><th class="ck"><input type="checkbox" class="ck" id="ckAll" title="Seleccionar todos"></th><th>Fecha</th><th>Indicativo</th><th>NIP</th><th>Hora</th><th>Lugar</th><th>SIRE</th><th>Actuación</th><th class="act"></th></tr></thead>
@@ -839,6 +844,9 @@ function render(){
   const nSel=list.filter(r=>sel.has(r.id)).length;
   $('count').textContent=(list.length===recs.length?recs.length+' registros':list.length+' de '+recs.length)+(nSel?' · '+nSel+' marcados':'');
   $('ckAll').checked=list.length>0&&nSel===list.length;$('ckAll').indeterminate=nSel>0&&nSel<list.length;
+  $('ckAll2').checked=$('ckAll').checked;$('ckAll2').indeterminate=$('ckAll').indeterminate;
+  $('selTodos').classList.toggle('on',list.length>1);
+  $('selTxt').textContent=nSel?('Seleccionados '+nSel+' de '+list.length+(nSel===list.length?' · quitar todos':'')):'Seleccionar todos ('+list.length+')';
   const tA=turnoAhora(),hayF=!!($('q').value.trim()||$('fu').value||(turnoElegido&&turnoElegido!==tA));
   $('filtroAviso').classList.toggle('on',hayF&&list.length>0&&list.length<recs.length);
   $('filtroTxt').textContent='Hay un filtro puesto: se ven '+list.length+' de '+recs.length+' partes.';
@@ -1450,6 +1458,7 @@ function pintaModo(){const on=grupoActivo();if(!on&&modo==='grupo'){modo='local'
 function setModo(m){modo=m;sel.clear();verDatos();pintaModo();render();if(m==='grupo')cargarGrupo()}
 $('modoSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>setModo(b.dataset.m));
 $('gRef').onclick=()=>modo==='grupo'?cargarGrupo():setModo('grupo');
+$('ckAll2').onchange=e=>{$('ckAll').checked=e.target.checked;$('ckAll').onchange({target:$('ckAll')})};
 $('ckAll').onchange=e=>{const l=filtered();if(e.target.checked)l.forEach(r=>sel.add(r.id));else l.forEach(r=>sel.delete(r.id));render()};
 $('marcarImp').onclick=async()=>{const l=paraExportar();if(!l.length){toast('No hay partes',1);return}
   const quitar=l.every(r=>r.imp);
@@ -1495,7 +1504,7 @@ $('fecha').value=today();
 $('hi').value=nowHM();
 setInds([]);
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-16k';
+const APP_VER='2026-12-16l';
 async function comprobarVersion(){try{
   const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
   const m=t.match(/const APP_VER='([^']+)'/);
