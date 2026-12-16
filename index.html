@@ -263,6 +263,66 @@ input.ck{width:20px;height:20px;margin:0;accent-color:var(--ac)}
   header{padding-left:12px;padding-right:12px}
   .ficha-grid,.ficha-grid-2{grid-template-columns:1fr}
 }
+/* ===== Ajustes para móvil (Android e iPhone) ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:clip}
+.layout>*{min-width:0}
+.bar input,.bar select{font-size:16px}
+.mal-campo{border-color:var(--bad)!important;outline:2px solid var(--bad)!important;outline-offset:-1px}
+.saveBar{position:sticky;bottom:0;z-index:4;background:var(--card);margin:14px -14px -14px;padding:10px 14px calc(10px + var(--sab));border-top:1px solid var(--line);border-radius:0 0 12px 12px;box-shadow:0 -6px 16px #0006}
+.saveBar #save{font-size:17px;min-height:52px}
+.franja{display:none;margin-top:10px;border-radius:8px;padding:8px 10px;font-size:13px;align-items:center;gap:8px}
+.franja.on{display:flex}
+.franja span{flex:1}
+.franja button{flex:none}
+#filtroAviso{background:#f59e0b22;border:1px solid #f59e0b66;color:#fcd34d}
+#borradorAviso{margin:0 0 12px;background:#3b82f622;border:1px solid #3b82f666;color:#bfdbfe}
+tr.nuevo td{background:#34d39930}
+tr.nuevo{outline:2px solid var(--ok);outline-offset:-2px}
+.pend{display:block;color:#fbbf24;font-size:11px;font-weight:600;margin-top:2px}
+#aviso .box{max-width:400px;text-align:center}
+#aviso .ico{font-size:46px;line-height:1;margin:4px 0 8px}
+#aviso h3{margin:0 0 8px;font-size:20px}
+#aviso #avTxt{font-size:15px;line-height:1.45;color:var(--tx)}
+#aviso #avTxt ul{text-align:left;margin:8px 0 0;padding-left:22px}
+#aviso .res{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-align:left;font-size:14px;margin:10px 0 4px}
+#aviso .sub{font-size:13px;color:var(--mut);margin:8px 0 0}
+#aviso .btns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+#aviso .btns button{min-height:50px;font-size:16px;width:100%}
+#aviso.ok .box{border-top:6px solid var(--ok)}
+#aviso.ok .ico{color:var(--ok)}
+#aviso.err .box{border-top:6px solid var(--bad)}
+#aviso.warn .box{border-top:6px solid #f59e0b}
+@media(max-width:900px){
+  header{flex-wrap:wrap;row-gap:4px}
+  h1{font-size:16px}
+  button{min-height:44px}
+  button.sm{min-height:40px;padding:8px 12px;font-size:13px}
+  .row:has(#cargarCalles){flex-wrap:wrap}
+  .row.horas{flex-direction:column;align-items:stretch;gap:0}
+  .row.horas>div{width:100%}
+  .bar input,.bar select{min-width:0;flex:1 1 100%}
+  .bar.acciones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .bar.acciones button{margin:0!important;width:100%}
+  #modoBar .seg2{flex:1 1 100%}
+  #modoBar .seg2 button{flex:1;min-height:42px}
+  .table-wrap{overflow:visible}
+  table{min-width:0}
+  table,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tbody tr{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--bg);position:relative}
+  td{border:0!important;padding:2px 0;font-size:14px}
+  td.ck{position:absolute;top:8px;right:8px;width:auto!important;padding:0}
+  td.ck input{width:26px;height:26px}
+  td[data-l]::before{content:attr(data-l) ': ';color:var(--mut);font-size:12px;font-weight:600}
+  td.uni{padding-right:40px;font-size:15px}
+  td.txt{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)!important}
+  td.act{display:flex;gap:8px;margin-top:8px}
+  td.act:empty{display:none}
+  td.act button{flex:1}
+  td.nw{white-space:normal}
+  .preview-box{max-width:100%}
+}
 @media print{
   header,.form,.bar,td.act,th.act,td.ck,th.ck{display:none!important}
   body{background:#fff;color:#000}
@@ -281,8 +341,9 @@ input.ck{width:20px;height:20px;margin:0;accent-color:var(--ac)}
 
 <div class="layout">
   <section class="form">
-    <form id="f" class="card" autocomplete="off">
+    <form id="f" class="card" autocomplete="off" novalidate>
       <div id="edit"><span>Editando actuación</span><button type="button" class="sm" id="cancelEdit">Cancelar</button></div>
+      <div id="borradorAviso" class="franja"><span>Se ha recuperado un parte que <b>no llegaste a guardar</b>. Revísalo y pulsa «Guardar actuación».</span><button type="button" class="sm" id="borradorDesc">Descartar</button></div>
 
       <label for="fecha">Fecha</label>
       <div class="row"><input type="date" id="fecha" required><button type="button" class="fit sm" id="hoy">Hoy</button></div>
@@ -308,7 +369,7 @@ input.ck{width:20px;height:20px;margin:0;accent-color:var(--ac)}
       <label for="portal">Nº / portal / tramo (opcional)</label>
       <input id="portal" placeholder="Ej. nº 14, esq. Colón">
 
-      <div class="row" style="margin-top:10px">
+      <div class="row horas" style="margin-top:10px">
         <div><label for="hi">Hora inicio (24h)</label><div class="row"><input type="time" id="hi" required><button type="button" class="fit sm" data-now="hi">Ahora</button></div></div>
         <div><label for="hf">Hora fin (24h)</label><div class="row"><input type="time" id="hf"><button type="button" class="fit sm" data-now="hf">Ahora</button></div></div>
       </div>
@@ -331,7 +392,7 @@ input.ck{width:20px;height:20px;margin:0;accent-color:var(--ac)}
 
       <div class="hxbox"><label class="chk" for="hx"><input type="checkbox" id="hx" style="width:22px;height:22px;accent-color:#f59e0b"> Genera horas extras</label></div>
 
-      <div class="row" style="margin-top:14px">
+      <div class="row saveBar">
         <button type="button" id="limpiar" class="fit">Limpiar</button>
         <button type="submit" class="pri" id="save">Guardar actuación</button>
       </div>
@@ -350,7 +411,8 @@ input.ck{width:20px;height:20px;margin:0;accent-color:var(--ac)}
       <button type="button" class="sm" id="gRef" style="flex:none">↻ Actualizar</button>
       <span id="gInfo" style="color:var(--mut);font-size:12px"></span>
     </div>
-    <div class="bar" style="margin-top:10px">
+    <div id="filtroAviso" class="franja"><span id="filtroTxt"></span><button type="button" class="sm" id="filtroQuitar">Ver todos</button></div>
+    <div class="bar acciones" style="margin-top:10px">
       <button class="pri" id="pdf">Exportar PDF</button>
       <button id="vistaFicha">Ver / Imprimir PDF</button>
       <button id="pdfShare">Compartir PDF</button>
@@ -418,6 +480,7 @@ input.ck{width:20px;height:20px;margin:0;accent-color:var(--ac)}
     <button type="button" class="pri" id="gGuardar">Guardar y conectar</button>
   </div>
 </div></div>
+<div id="aviso" class="modal"><div class="box"><div class="ico" id="avIco"></div><h3 id="avTit"></h3><div id="avTxt"></div><div class="btns" id="avBtns"></div></div></div>
 <div id="toast"></div>
 
 <script>
@@ -430,7 +493,7 @@ let recs=[], editId=null, localRecs=[], grupoRecs=[], modo='local', sel=new Set(
 
 const key=()=>'parte_noche_'+sala.toLowerCase().replace(/[^a-z0-9]+/g,'_');
 const load=()=>{try{localRecs=JSON.parse(localStorage.getItem(key()))||[]}catch(e){localRecs=[]}recs=modo==='grupo'?grupoRecs:localRecs};
-const persist=()=>{try{localStorage.setItem(key(),JSON.stringify(localRecs))}catch(e){toast('No se pudo guardar en el equipo',1)}};
+const persist=()=>{try{localStorage.setItem(key(),JSON.stringify(localRecs));return true}catch(e){toast('No se pudo guardar en el equipo',1);return false}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fES=iso=>iso?iso.split('-').reverse().join('/'):'';
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -579,24 +642,93 @@ function resetForm(keepDate){
   setUnidad('5-40');setInds([]);$('calle').value='';$('portal').value='';
   $('hi').value=nowHM();$('hf').value='';$('sire').value='';$('act').value='';
   setFiliados([]);$('hx').checked=false;
+  fechaTocada=hiTocada=false;$('borradorAviso').classList.remove('on');
+  document.querySelectorAll('.mal-campo').forEach(x=>x.classList.remove('mal-campo'));
 }
-$('f').addEventListener('submit',e=>{
-  e.preventDefault();
-  const inds=getInds();
-  if(!inds.length){toast('Indica al menos un indicativo',1);return}
-  if(fnacMal()){toast('Revisa la fecha de nacimiento: día, mes y año (DD/MM/AAAA)',1);return}
+/* ===== Guardado con comprobaciones y confirmación grande ===== */
+let fechaTocada=false,hiTocada=false,resaltar=null,tResaltar=null;
+$('fecha').addEventListener('input',()=>{fechaTocada=true});$('hi').addEventListener('input',()=>{hiTocada=true});
+function formVacio(){return !$('calle').value.trim()&&!$('portal').value.trim()&&!$('sire').value.trim()&&!$('act').value.trim()&&!$('hf').value&&!getFiliados().length}
+// Con el formulario vacío, la fecha y la hora de inicio siguen la hora real (así, pasada la medianoche, el parte nuevo ya sale con el día siguiente)
+function refrescarFechaHora(){if(editId||!formVacio())return;
+  if(!fechaTocada&&$('fecha').value!==today())$('fecha').value=today();
+  if(!hiTocada&&$('hi').value!==nowHM())$('hi').value=nowHM()}
+setInterval(refrescarFechaHora,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refrescarFechaHora()});
+function aviso(o){const a=$('aviso');a.className='modal on '+(o.tipo||'');$('avIco').textContent=o.ico||'';$('avTit').textContent=o.titulo||'';$('avTxt').innerHTML=o.html||'';
+  const b=$('avBtns');b.innerHTML='';(o.botones||[{t:'Aceptar',cls:'pri'}]).forEach(x=>{const e=document.createElement('button');e.type='button';e.textContent=x.t;if(x.cls)e.className=x.cls;
+    e.onclick=()=>{a.className='modal';if(x.fn)x.fn()};b.appendChild(e)})}
+function faltan(){const f=[];document.querySelectorAll('.mal-campo').forEach(x=>x.classList.remove('mal-campo'));
+  const m=(id,txt)=>{$(id).classList.add('mal-campo');f.push([id,txt])};
+  if(!$('fecha').value)m('fecha','La fecha');
+  if($('unidad').value==='__M'&&!$('unidadMan').value.trim())m('unidadMan','La unidad o patrulla');
+  if(!getInds().length){f.push(['inds','Al menos un indicativo']);$('inds').querySelectorAll('select').forEach(x=>x.classList.add('mal-campo'))}
+  if(!$('calle').value.trim())m('calle','La calle');
+  if(!$('hi').value)m('hi','La hora de inicio');
+  if(!$('act').value.trim())m('act','El texto de la actuación');
+  return f}
+$('f').addEventListener('input',e=>e.target.classList&&e.target.classList.remove('mal-campo'));
+$('f').addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('indsel'))$('inds').querySelectorAll('select').forEach(x=>x.classList.remove('mal-campo'))});
+function irA(id){const el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
+function construir(){
   const calle=$('calle').value.trim(),portal=$('portal').value.trim();
   const prevR=editId?(localRecs.find(x=>x.id===editId)||recs.find(x=>x.id===editId)):null;
-  const r={id:editId||('r'+Date.now()+Math.random().toString(36).slice(2,6)),fechaISO:$('fecha').value,unidad:getUnidad(),indicativos:inds,calle,portal,
+  return {id:editId||('r'+Date.now()+Math.random().toString(36).slice(2,6)),fechaISO:$('fecha').value,unidad:getUnidad(),indicativos:getInds(),calle,portal,
     lugar:portal?calle+', '+portal:calle,hi:$('hi').value,hf:$('hf').value||'--:--',sire:$('sire').value.trim()||'-',actuacion:$('act').value.trim(),filiados:getFiliados(),hx:$('hx').checked,ts:Date.now(),autor:(prevR&&prevR.autor)||G.autor||'',dev:(prevR&&prevR.dev)||DEV};
-  if(editId&&localRecs.some(x=>x.id===editId)){localRecs=localRecs.map(x=>x.id===editId?r:x);toast('Actuación actualizada')}else{localRecs.push(r);toast(editId?'Actuación actualizada':'Actuación guardada')}
-  persist();resetForm(true);verDatos();render();
-  if(grupoActivo())subirParte(r).then(()=>{persist();cargarGrupo(true)});
-});
-$('limpiar').onclick=()=>{resetForm();toast('Formulario limpiado')};
+}
+const noche=t=>'la noche del '+fES(t)+' al '+fES(addDays(t,1));
+function intentarGuardar(fechaOk){
+  const f=faltan();
+  if(f.length){aviso({tipo:'err',ico:'✋',titulo:'Falta rellenar',html:'El parte <b>no se ha guardado</b> todavía. Falta:<ul>'+f.map(x=>'<li>'+x[1]+'</li>').join('')+'</ul>',
+    botones:[{t:'Volver al parte',cls:'pri',fn:()=>irA(f[0][0])}]});return}
+  if(fnacMal()){aviso({tipo:'err',ico:'✋',titulo:'Revisa la fecha de nacimiento',html:'El parte <b>no se ha guardado</b> todavía. Pon día, mes y año (DD/MM/AAAA) o deja la fecha de nacimiento vacía.',
+    botones:[{t:'Volver al parte',cls:'pri'}]});return}
+  const r=construir();
+  if(!fechaOk&&!editId&&turnoDe(r)!==turnoAhora()){
+    aviso({tipo:'warn',ico:'⚠️',titulo:'¿La fecha es correcta?',html:'Este parte es del <b>'+fES(r.fechaISO)+' a las '+esc(r.hi)+'</b>, que corresponde a <b>'+noche(turnoDe(r))+'</b>, no a la de esta noche ('+fES(turnoAhora())+' al '+fES(addDays(turnoAhora(),1))+').',
+      botones:[{t:'Corregir la fecha',cls:'pri',fn:()=>{$('fecha').classList.add('mal-campo');irA('fecha')}},{t:'Es correcta, guardar',fn:()=>intentarGuardar(true)}]});return}
+  guardar(r);
+}
+function guardar(r){
+  const antes=localRecs,editando=!!editId,existe=editId&&localRecs.some(x=>x.id===editId);
+  localRecs=existe?localRecs.map(x=>x.id===editId?r:x):localRecs.concat([r]);
+  if(!persist()){localRecs=antes;verDatos();render();
+    aviso({tipo:'err',ico:'⚠',titulo:'No se ha podido guardar',html:'El móvil no ha dejado guardar el parte (puede que esté sin espacio o en modo privado). <b>Lo escrito sigue en el formulario</b>: prueba otra vez o usa «Copiar parte».'});return}
+  borrarBorrador();resetForm();
+  // que el parte recién guardado se vea siempre en la lista
+  $('q').value='';$('fu').value='';turnoElegido=turnoDe(r);resaltar=r.id;clearTimeout(tResaltar);
+  verDatos();render();
+  const fin=()=>{clearTimeout(tResaltar);tResaltar=setTimeout(()=>{resaltar=null;render()},8000)};
+  aviso({tipo:'ok',ico:'✔',titulo:editando?'Parte actualizado':'Parte guardado',
+    html:'<div class="res"><b>'+fES(r.fechaISO)+' · '+esc(r.hi)+(r.hf!=='--:--'?' a '+esc(r.hf):'')+'</b><br>'+esc(r.lugar)+'<br>Indicativos: '+esc(r.indicativos.join(' / '))+'</div>'+(grupoActivo()?'<p class="sub" id="avisoSub">Subiendo al grupo…</p>':''),
+    botones:[{t:'Ver en la lista',cls:'pri',fn:()=>{fin();const tr=document.querySelector('tr[data-rid="'+CSS.escape(r.id)+'"]');if(tr)tr.scrollIntoView({behavior:'smooth',block:'center'})}},
+             {t:'Escribir otro parte',fn:()=>{fin();window.scrollTo({top:0,behavior:'smooth'})}}]});
+  if(grupoActivo())subirParte(r,true).then(ok=>{persist();const x=$('avisoSub');
+    if(x)x.textContent=ok?'✔ También subido al grupo':'⚠ Sin conexión con el grupo: queda guardado en el móvil y se subirá solo más tarde';
+    verDatos();render();cargarGrupo(true)});
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();intentarGuardar(false)});
+
+/* ===== Borrador automático: lo escrito no se pierde aunque se cierre la app ===== */
+const BK=()=>key()+'_borrador';let tBor=null;
+const snapshot=()=>({fecha:$('fecha').value,unidad:getUnidad(),inds:getInds(),calle:$('calle').value,portal:$('portal').value,hi:$('hi').value,hf:$('hf').value,sire:$('sire').value,act:$('act').value,filiados:getFiliados(),hx:$('hx').checked,ts:Date.now()});
+function escribirBorrador(){if(editId)return;try{if(formVacio())localStorage.removeItem(BK());else localStorage.setItem(BK(),JSON.stringify(snapshot()))}catch(e){}}
+function guardarBorrador(){clearTimeout(tBor);tBor=setTimeout(escribirBorrador,400)}
+function borrarBorrador(){clearTimeout(tBor);try{localStorage.removeItem(BK())}catch(e){}}
+['input','change','click'].forEach(ev=>$('f').addEventListener(ev,guardarBorrador));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(tBor);escribirBorrador()}});
+addEventListener('pagehide',()=>{clearTimeout(tBor);escribirBorrador()});
+function recuperarBorrador(){let b=null;try{b=JSON.parse(localStorage.getItem(BK()))}catch(e){}if(!b)return;
+  $('fecha').value=b.fecha||today();setUnidad(b.unidad||'5-40');setInds(b.inds||[]);$('calle').value=b.calle||'';$('portal').value=b.portal||'';
+  $('hi').value=b.hi||nowHM();$('hf').value=b.hf||'';$('sire').value=b.sire||'';$('act').value=b.act||'';setFiliados(b.filiados||[]);$('hx').checked=!!b.hx;
+  fechaTocada=hiTocada=true;$('borradorAviso').classList.add('on')}
+$('borradorDesc').onclick=()=>aviso({tipo:'warn',ico:'🗑',titulo:'¿Descartar este parte?',html:'Se borrará lo escrito y <b>no se guardará</b>.',
+  botones:[{t:'No, quiero guardarlo',cls:'pri'},{t:'Sí, descartar',cls:'dan',fn:()=>{resetForm();borrarBorrador()}}]});
+$('limpiar').onclick=()=>{if(formVacio()){resetForm();borrarBorrador();return}
+  aviso({tipo:'warn',ico:'🗑',titulo:'¿Vaciar el formulario?',html:'Se perderá lo que has escrito en este parte. <b>No se guarda.</b>',
+    botones:[{t:'No, seguir escribiendo',cls:'pri'},{t:'Sí, vaciar',cls:'dan',fn:()=>{resetForm();borrarBorrador();toast('Formulario vacío')}}]})};
 $('cancelEdit').onclick=()=>resetForm(true);
-$('hoy').onclick=()=>$('fecha').value=today();
-document.querySelectorAll('[data-now]').forEach(b=>b.onclick=()=>$(b.dataset.now).value=nowHM());
+$('hoy').onclick=()=>{$('fecha').value=today();$('fecha').classList.remove('mal-campo');guardarBorrador()};
+document.querySelectorAll('[data-now]').forEach(b=>b.onclick=()=>{$(b.dataset.now).value=nowHM();if(b.dataset.now==='hi')hiTocada=true;guardarBorrador()});
 $('addInd').onclick=()=>addInd('');
 
 function edit(id){
@@ -648,6 +780,10 @@ function render(){
   const nSel=list.filter(r=>sel.has(r.id)).length;
   $('count').textContent=(list.length===recs.length?recs.length+' registros':list.length+' de '+recs.length)+(nSel?' · '+nSel+' marcados':'');
   $('ckAll').checked=list.length>0&&nSel===list.length;$('ckAll').indeterminate=nSel>0&&nSel<list.length;
+  const tA=turnoAhora(),hayF=!!($('q').value.trim()||$('fu').value||(turnoElegido&&turnoElegido!==tA));
+  $('filtroAviso').classList.toggle('on',hayF&&recs.length>0);
+  $('filtroTxt').textContent='Hay un filtro puesto: se ven '+list.length+' de '+recs.length+' partes.';
+  const enG=new Set(grupoRecs.map(x=>x.id));
   $('empty').style.display=recs.length?'none':'block';
   $('empty').textContent=modo==='grupo'?'Todavía no hay partes del grupo en los últimos 7 días.':'Todavía no hay actuaciones en este turno. Rellena el formulario y pulsa Guardar actuación.';
   $('tb').innerHTML=list.map(r=>{
@@ -656,13 +792,15 @@ function render(){
     const mio=esMio(r);
     const aut=modo==='grupo'&&r.autor?`<span class="autor">${esc(r.autor)}${mio?' (tú)':''}</span>`:'';
     const imp=r.imp?`<span class="imp">🖨 Impreso ${new Date(r.imp).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span>`:'';
+    const pend=modo==='grupo'&&!enG.has(r.id)?'<span class="pend">⏳ Pendiente de subir al grupo</span>':'';
     const sub=modo==='local'&&grupoActivo()?(r.subErr?'<span class="autor" style="color:var(--bad)">⚠ Sin subir al grupo</span>':(r.sub?'<span class="autor">👥 En el grupo</span>':'')):'';
     const acc=mio?`<button class="sm" onclick="edit('${r.id}')">Editar</button> <button class="sm dan" onclick="del('${r.id}')">Borrar</button>`:'';
-    return `<tr><td class="ck"><input type="checkbox" class="ck" data-id="${esc(r.id)}" ${sel.has(r.id)?'checked':''}></td><td class="nw">${fES(r.fechaISO)}</td><td><b>${esc(r.unidad)}</b>${aut}${r.hx?'<span class="hx">⏱ Horas extras</span>':''}${imp}${sub}</td><td>${esc(r.indicativos.join(' / '))}</td><td class="nw">${esc(r.hi)} - ${esc(r.hf)}</td><td>${esc(r.lugar)}</td><td>${esc(r.sire)}</td><td><div>${esc(r.actuacion)}</div>${filHtml}</td><td class="act nw">${acc}</td></tr>`;
+    return `<tr data-rid="${esc(r.id)}"${r.id===resaltar?' class="nuevo"':''}><td class="ck"><input type="checkbox" class="ck" data-id="${esc(r.id)}" ${sel.has(r.id)?'checked':''}></td><td class="nw" data-l="Fecha">${fES(r.fechaISO)}</td><td class="uni"><b>${esc(r.unidad)}</b>${aut}${r.hx?'<span class="hx">⏱ Horas extras</span>':''}${imp}${sub}${pend}</td><td data-l="Indicativos">${esc(r.indicativos.join(' / '))}</td><td class="nw" data-l="Hora">${esc(r.hi)} - ${esc(r.hf)}</td><td data-l="Lugar">${esc(r.lugar)}</td><td data-l="SIRE">${esc(r.sire)}</td><td class="txt"><div>${esc(r.actuacion)}</div>${filHtml}</td><td class="act nw">${acc}</td></tr>`;
   }).join('');
   $('tb').querySelectorAll('input.ck').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);render()});
 }
 $('q').oninput=render;$('fu').onchange=render;
+$('filtroQuitar').onclick=()=>{$('q').value='';$('fu').value='';turnoElegido='';render()};
 
 /* Vista previa visual de la ficha con persona filiada dentro del cuadro de Actuación */
 function getPreviewRecords(){
@@ -1259,7 +1397,7 @@ const DEV=(()=>{let d='';try{d=localStorage.getItem('parte_dev')||''}catch(e){}i
 let gKey=null,gId=null,gKeyDe='',gCargando=false,gUlt=0;
 const grupoActivo=()=>!!(G.clave&&G.url&&G.autor);
 const esMio=r=>modo==='local'||!r.dev||r.dev===DEV;
-function verDatos(){recs=modo==='grupo'?grupoRecs:localRecs}
+function verDatos(){if(modo==='grupo'){const ids=new Set(grupoRecs.map(r=>r.id));recs=grupoRecs.concat(localRecs.filter(r=>!ids.has(r.id)&&(!r.sub||r.subErr)))}else recs=localRecs}
 function paraExportar(){const l=filtered();const m=l.filter(r=>sel.has(r.id));return m.length?m:l}
 const b64=buf=>{let t='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=0x8000)t+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(t)};
 const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
@@ -1351,7 +1489,7 @@ $('hi').value=nowHM();
 setInds([]);
 fillCalles();
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-16a';
+const APP_VER='2026-12-16b';
 async function comprobarVersion(){try{
   const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
   const m=t.match(/const APP_VER='([^']+)'/);
@@ -1366,6 +1504,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)comprobarV
 
 load();
 pintaModo();
+recuperarBorrador();
 render();
 if(grupoActivo())setModo('grupo');
 </script>
