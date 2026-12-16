@@ -89,7 +89,7 @@ td.nw{white-space:nowrap}
   padding:10px 14px;border-radius:8px;display:none;z-index:30;box-shadow:0 8px 24px #0008
 }
 #toast.err{border-left-color:var(--bad)}
-#edit{display:none;background:#f59e0b22;border:1px solid #f59e0b66;color:#fcd34d;border-radius:8px;padding:8px 10px;margin-bottom:12px;justify-content:space-between;align-items:center}
+#edit{display:none;background:#ff8a0022;border:1px solid #ff8a0066;color:#ff8a00;border-radius:8px;padding:8px 10px;margin-bottom:12px;justify-content:space-between;align-items:center}
 .modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;z-index:20;padding:16px}
 .modal.on{display:flex}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;max-width:360px;width:100%}
@@ -250,7 +250,7 @@ th.ck,td.ck{width:34px;padding-right:0}
 input.ck{width:20px;height:20px;margin:0;accent-color:var(--ac)}
 .hxbox{margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .hxbox label{margin:0!important}
-.hx{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;color:#fbbf24}
+.hx{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;color:#ff8a00}
 .autor{display:block;color:var(--mut);font-size:11px;font-weight:400;margin-top:2px}
 .imp{display:inline-block;margin-top:3px;font-size:11px;color:var(--ok)}
 .gtxt{color:var(--mut);font-size:12.5px;margin:6px 0 0;line-height:1.45}
@@ -289,11 +289,11 @@ html,body{max-width:100%;overflow-x:clip}
 .franja.on{display:flex}
 .franja span{flex:1}
 .franja button{flex:none}
-#filtroAviso{background:#f59e0b22;border:1px solid #f59e0b66;color:#fcd34d}
+#filtroAviso{background:#ff8a0022;border:1px solid #ff8a0066;color:#ff8a00}
 #borradorAviso{margin:0 0 12px;background:#3b82f622;border:1px solid #3b82f666;color:#bfdbfe}
 tr.nuevo td{background:#34d39930}
 tr.nuevo{outline:2px solid var(--ok);outline-offset:-2px}
-.pend{display:block;color:#fbbf24;font-size:11px;font-weight:600;margin-top:2px}
+.pend{display:block;color:#ff8a00;font-size:11px;font-weight:600;margin-top:2px}
 #aviso .box{max-width:400px;text-align:center}
 #aviso .ico{font-size:46px;line-height:1;margin:4px 0 8px}
 #aviso h3{margin:0 0 8px;font-size:20px}
@@ -306,7 +306,7 @@ tr.nuevo{outline:2px solid var(--ok);outline-offset:-2px}
 #aviso.ok .box{border-top:6px solid var(--ok)}
 #aviso.ok .ico{color:var(--ok)}
 #aviso.err .box{border-top:6px solid var(--bad)}
-#aviso.warn .box{border-top:6px solid #f59e0b}
+#aviso.warn .box{border-top:6px solid #ff8a00}
 @media(max-width:900px){
   header{flex-wrap:wrap;row-gap:4px}
   h1{font-size:16px}
@@ -345,48 +345,48 @@ tr.nuevo{outline:2px solid var(--ok);outline-offset:-2px}
   .fil-in-act{border-top:1px dashed #333;color:#000}
 }
 /* ===== Estilo «Alto contraste»: negro y amarillo, letra grande ===== */
-:root{--bg:#000;--card:#000;--line:#fff;--tx:#fff;--mut:#ffe600;--ac:#ffe600;--ok:#4ade80;--bad:#ff5c5c}
+:root{--bg:#000;--card:#000;--line:#fff;--tx:#fff;--mut:#ff8a00;--ac:#ff8a00;--ok:#4ade80;--bad:#ff5c5c}
 body{background:#000;font-size:17px}
-header{background:#000;border-bottom:2px solid #ffe600;flex-wrap:wrap}
-#team{flex:0 0 100%;order:-1;text-align:right;font-size:13px;font-weight:800;letter-spacing:.3px;color:#ffe600;margin:-4px 0 -2px}
-.tag{background:#ffe600;color:#000;border:0}
-#clock{color:#ffe600}
+header{background:#000;border-bottom:2px solid #ff8a00;flex-wrap:wrap}
+#team{margin-left:auto;font-size:17px;font-weight:900;letter-spacing:.3px;color:#ff8a00;white-space:nowrap}
+.tag{background:#ff8a00;color:#000;border:0}
+#clock{color:#ff8a00}
 .card{border:2px solid #fff}
-label{font-size:14px!important;color:#ffe600!important}
+label{font-size:14px!important;color:#ff8a00!important}
 input,select,textarea{background:#111!important;color:#fff!important;border:2px solid #fff!important;font-size:18px!important}
 input::placeholder,textarea::placeholder{color:#9a9a9a}
-input:focus,select:focus,textarea:focus{outline:3px solid #ffe600!important;outline-offset:-1px}
+input:focus,select:focus,textarea:focus{outline:3px solid #ff8a00!important;outline-offset:-1px}
 button{background:#000;color:#fff;border:2px solid #fff}
 button:hover{background:#1a1a1a}
-button.pri,button.pri:hover{background:#ffe600!important;border-color:#ffe600!important;color:#000!important;font-weight:800}
+button.pri,button.pri:hover{background:#ff8a00!important;border-color:#ff8a00!important;color:#000!important;font-weight:800}
 button.dan{color:#ff5c5c;border-color:#ff5c5c}
 #sendWa{background:#16a34a!important;border-color:#16a34a!important;color:#fff!important;font-weight:800}
 .hxbox,.filiado-card{background:#000;border:2px solid #fff}
-.filiado-tag{color:#ffe600}
-.saveBar{background:#000;border-top:2px solid #ffe600}
+.filiado-tag{color:#ff8a00}
+.saveBar{background:#000;border-top:2px solid #ff8a00}
 .modal .box{background:#000;border:2px solid #fff}
 #toast{background:#000;border:2px solid #fff;border-left:6px solid var(--ok);color:#fff}
-.sug{background:#000;border:2px solid #ffe600}
-.sug mark{color:#ffe600}
+.sug{background:#000;border:2px solid #ff8a00}
+.sug mark{color:#ff8a00}
 .sug button{border-bottom:1px solid #444!important}
 .sug button:active,.sug button:hover{background:#222}
 tbody tr{background:#000!important;border:2px solid #fff!important}
 tr.nuevo{outline:3px solid var(--ok)}
-#filtroAviso{background:#ffe600;color:#000;border:0}
-#filtroAviso button{background:#000;color:#ffe600;border-color:#000}
-#borradorAviso{background:#111;color:#fff;border:2px solid #ffe600}
-#edit{background:#ffe600;color:#000;border:0}
+#filtroAviso{background:#ff8a00;color:#000;border:0}
+#filtroAviso button{background:#000;color:#ff8a00;border-color:#000}
+#borradorAviso{background:#111;color:#fff;border:2px solid #ff8a00}
+#edit{background:#ff8a00;color:#000;border:0}
 .seg2{border:2px solid #fff}
 .seg2 button{border:0}
-.seg2 button.on{background:#ffe600;color:#000}
-#avisoVer{background:#ffe600!important;color:#000!important}
+.seg2 button.on{background:#ff8a00;color:#000}
+#avisoVer{background:#ff8a00!important;color:#000!important}
 </style>
 </head>
 <body>
 <header>
-  <div id="team">Javierch’s Team</div>
   <div><h1 style="display:inline">Parte Operativo Valencia</h1><span class="tag">TURNO: NOCHE</span></div>
   <div style="display:flex;align-items:center"><div id="clock"></div><button type="button" class="sm" id="grpBtn">👥 Grupo</button></div>
+  <div id="team">Javierch’s Team</div>
 </header>
 
 <div class="layout">
@@ -433,7 +433,7 @@ tr.nuevo{outline:3px solid var(--ok)}
         </div>
       </div>
 
-      <div class="hxbox"><label class="chk" for="hx"><input type="checkbox" id="hx" style="width:22px;height:22px;accent-color:#f59e0b"> Genera horas extras</label></div>
+      <div class="hxbox"><label class="chk" for="hx"><input type="checkbox" id="hx" style="width:22px;height:22px;accent-color:#ff8a00"> Genera horas extras</label></div>
 
       <div class="row saveBar">
         <button type="button" id="limpiar" class="fit">Limpiar</button>
@@ -1489,7 +1489,7 @@ $('fecha').value=today();
 $('hi').value=nowHM();
 setInds([]);
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-16g';
+const APP_VER='2026-12-16h';
 async function comprobarVersion(){try{
   const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
   const m=t.match(/const APP_VER='([^']+)'/);
