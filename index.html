@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Parte Noche VLC">
-<meta name="theme-color" content="#0d1119">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <title>Parte Operativo Valencia</title>
 <script>!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t=t||self).PDFLib={})}(this,(function(t){"use strict";
@@ -344,10 +344,47 @@ tr.nuevo{outline:2px solid var(--ok);outline-offset:-2px}
   th{position:static;background:#e2e8f0}
   .fil-in-act{border-top:1px dashed #333;color:#000}
 }
+/* ===== Estilo «Alto contraste»: negro y amarillo, letra grande ===== */
+:root{--bg:#000;--card:#000;--line:#fff;--tx:#fff;--mut:#ffe600;--ac:#ffe600;--ok:#4ade80;--bad:#ff5c5c}
+body{background:#000;font-size:17px}
+header{background:#000;border-bottom:2px solid #ffe600;flex-wrap:wrap}
+#team{flex:0 0 100%;order:-1;text-align:right;font-size:13px;font-weight:800;letter-spacing:.3px;color:#ffe600;margin:-4px 0 -2px}
+.tag{background:#ffe600;color:#000;border:0}
+#clock{color:#ffe600}
+.card{border:2px solid #fff}
+label{font-size:14px!important;color:#ffe600!important}
+input,select,textarea{background:#111!important;color:#fff!important;border:2px solid #fff!important;font-size:18px!important}
+input::placeholder,textarea::placeholder{color:#9a9a9a}
+input:focus,select:focus,textarea:focus{outline:3px solid #ffe600!important;outline-offset:-1px}
+button{background:#000;color:#fff;border:2px solid #fff}
+button:hover{background:#1a1a1a}
+button.pri,button.pri:hover{background:#ffe600!important;border-color:#ffe600!important;color:#000!important;font-weight:800}
+button.dan{color:#ff5c5c;border-color:#ff5c5c}
+#sendWa{background:#16a34a!important;border-color:#16a34a!important;color:#fff!important;font-weight:800}
+.hxbox,.filiado-card{background:#000;border:2px solid #fff}
+.filiado-tag{color:#ffe600}
+.saveBar{background:#000;border-top:2px solid #ffe600}
+.modal .box{background:#000;border:2px solid #fff}
+#toast{background:#000;border:2px solid #fff;border-left:6px solid var(--ok);color:#fff}
+.sug{background:#000;border:2px solid #ffe600}
+.sug mark{color:#ffe600}
+.sug button{border-bottom:1px solid #444!important}
+.sug button:active,.sug button:hover{background:#222}
+tbody tr{background:#000!important;border:2px solid #fff!important}
+tr.nuevo{outline:3px solid var(--ok)}
+#filtroAviso{background:#ffe600;color:#000;border:0}
+#filtroAviso button{background:#000;color:#ffe600;border-color:#000}
+#borradorAviso{background:#111;color:#fff;border:2px solid #ffe600}
+#edit{background:#ffe600;color:#000;border:0}
+.seg2{border:2px solid #fff}
+.seg2 button{border:0}
+.seg2 button.on{background:#ffe600;color:#000}
+#avisoVer{background:#ffe600!important;color:#000!important}
 </style>
 </head>
 <body>
 <header>
+  <div id="team">Javierch’s Team</div>
   <div><h1 style="display:inline">Parte Operativo Valencia</h1><span class="tag">TURNO: NOCHE</span></div>
   <div style="display:flex;align-items:center"><div id="clock"></div><button type="button" class="sm" id="grpBtn">👥 Grupo</button></div>
 </header>
@@ -1452,7 +1489,7 @@ $('fecha').value=today();
 $('hi').value=nowHM();
 setInds([]);
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-16f';
+const APP_VER='2026-12-16g';
 async function comprobarVersion(){try{
   const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
   const m=t.match(/const APP_VER='([^']+)'/);

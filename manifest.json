@@ -3,8 +3,8 @@
   "short_name": "Parte Noche VLC",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0d1119",
-  "theme_color": "#0d1119",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "orientation": "portrait-primary",
   "icons": [
     {
