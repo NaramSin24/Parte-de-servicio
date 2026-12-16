@@ -402,9 +402,9 @@ tr.nuevo{outline:3px solid var(--ok)}
       <select id="unidad"><option>5-40</option><option>5-41</option><option>5-50</option><option>5-51</option><option>5-52</option><option value="__M">Manual...</option></select>
       <input id="unidadMan" placeholder="Escribe la unidad o patrulla" style="display:none;margin-top:6px">
 
-      <label>Indicativos (mínimo 2)</label>
+      <label>NIP</label>
       <div id="inds"></div>
-      <button type="button" class="sm" id="addInd" style="margin-top:6px">+ Añadir indicativo</button>
+      <button type="button" class="sm" id="addInd" style="margin-top:6px">+ Añadir NIP</button>
 
       <label for="calle">Calle de Valencia</label>
       <div class="calleWrap"><input id="calle" placeholder="Escribe 2 o 3 letras: Bur, Colón, Aragó…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" required><div id="sugCalle" class="sug" role="listbox"></div></div>
@@ -469,7 +469,7 @@ tr.nuevo{outline:3px solid var(--ok)}
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th class="ck"><input type="checkbox" class="ck" id="ckAll" title="Seleccionar todos"></th><th>Fecha</th><th>Unidad</th><th>Indicativos</th><th>Hora</th><th>Lugar</th><th>SIRE</th><th>Actuación</th><th class="act"></th></tr></thead>
+        <thead><tr><th class="ck"><input type="checkbox" class="ck" id="ckAll" title="Seleccionar todos"></th><th>Fecha</th><th>Unidad</th><th>NIP</th><th>Hora</th><th>Lugar</th><th>SIRE</th><th>Actuación</th><th class="act"></th></tr></thead>
         <tbody id="tb"></tbody>
       </table>
     </div>
@@ -508,7 +508,7 @@ tr.nuevo{outline:3px solid var(--ok)}
 <div id="grpModal" class="modal"><div class="box">
   <h3 style="margin:0 0 4px">👥 Partes compartidos</h3>
   <p class="gtxt">Cada parte se <b>cifra en tu móvil</b> con la clave del grupo antes de salir. El servidor solo guarda datos ilegibles y los <b>borra solo a los 7 días</b>. Cualquiera del grupo puede ver, exportar e imprimir los partes de todos.</p>
-  <label for="gAutor">Tu nombre o indicativo (lo verán los demás)</label>
+  <label for="gAutor">Tu nombre o NIP (lo verán los demás)</label>
   <input id="gAutor" placeholder="Ej.: 21.024" autocomplete="off">
   <label for="gClave">Clave del grupo</label>
   <div class="row"><input id="gClave" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="La misma para todos"><button type="button" class="fit sm" id="gVer">Ver</button></div>
@@ -554,13 +554,13 @@ $('unidad').onchange=()=>{const m=$('unidad').value==='__M';$('unidadMan').style
 /* Indicativos */
 function addInd(v=''){
   const known=INDS.includes(v),w=document.createElement('div');w.style.marginBottom='8px';
-  w.innerHTML=`<div class="row"><select class="indsel"><option value="">-- Seleccionar indicativo --</option>${INDS.map(i=>`<option ${i===v?'selected':''}>${i}</option>`).join('')}<option value="__M" ${v&&!known?'selected':''}>Manual...</option></select></div><input class="indman" placeholder="Escribe el indicativo" value="${v&&!known?esc(v):''}" style="margin-top:4px;display:${v&&!known?'block':'none'}">`;
+  w.innerHTML=`<div class="row"><select class="indsel"><option value="">-- Seleccionar NIP --</option>${INDS.map(i=>`<option ${i===v?'selected':''}>${i}</option>`).join('')}<option value="__M" ${v&&!known?'selected':''}>Manual...</option></select></div><input class="indman" placeholder="Escribe el NIP" value="${v&&!known?esc(v):''}" style="margin-top:4px;display:${v&&!known?'block':'none'}">`;
   const sel=w.querySelector('select'),man=w.querySelector('.indman');
   sel.onchange=()=>{man.style.display=sel.value==='__M'?'block':'none';if(sel.value==='__M')man.focus()};
   if($('inds').children.length>=2){const b=document.createElement('button');b.type='button';b.className='fit sm dan';b.textContent='Quitar';b.onclick=()=>w.remove();w.firstChild.appendChild(b)}
   $('inds').appendChild(w);
 }
-function setInds(list){$('inds').innerHTML='';const n=Math.max(2,list.length);for(let k=0;k<n;k++)addInd(list[k]||'')}
+function setInds(list){$('inds').innerHTML='';const n=Math.max(1,list.length);for(let k=0;k<n;k++)addInd(list[k]||'')}
 const getInds=()=>[...$('inds').children].map(w=>{const v=w.querySelector('select').value;return v==='__M'?w.querySelector('.indman').value.trim():v}).filter(Boolean);
 
 /* Personas filiadas */
@@ -714,7 +714,7 @@ function faltan(){const f=[];document.querySelectorAll('.mal-campo').forEach(x=>
   const m=(id,txt)=>{$(id).classList.add('mal-campo');f.push([id,txt])};
   if(!$('fecha').value)m('fecha','La fecha');
   if($('unidad').value==='__M'&&!$('unidadMan').value.trim())m('unidadMan','La unidad o patrulla');
-  if(!getInds().length){f.push(['inds','Al menos un indicativo']);$('inds').querySelectorAll('select').forEach(x=>x.classList.add('mal-campo'))}
+  if(!getInds().length){f.push(['inds','Al menos un NIP']);$('inds').querySelectorAll('select').forEach(x=>x.classList.add('mal-campo'))}
   if(!$('calle').value.trim())m('calle','La calle');
   if(!$('hi').value)m('hi','La hora de inicio');
   if(!$('act').value.trim())m('act','El texto de la actuación');
@@ -752,7 +752,7 @@ function guardar(r){
   verDatos();render();
   const fin=()=>{clearTimeout(tResaltar);tResaltar=setTimeout(()=>{resaltar=null;render()},8000)};
   aviso({tipo:'ok',ico:'✔',titulo:editando?'Parte actualizado':'Parte guardado',
-    html:'<div class="res"><b>'+fES(r.fechaISO)+' · '+esc(r.hi)+(r.hf!=='--:--'?' a '+esc(r.hf):'')+'</b><br>'+esc(r.lugar)+'<br>Indicativos: '+esc(r.indicativos.join(' / '))+'</div>'+(grupoActivo()?'<p class="sub" id="avisoSub">Subiendo al grupo…</p>':''),
+    html:'<div class="res"><b>'+fES(r.fechaISO)+' · '+esc(r.hi)+(r.hf!=='--:--'?' a '+esc(r.hf):'')+'</b><br>'+esc(r.lugar)+'<br>NIP: '+esc(r.indicativos.join(' / '))+'</div>'+(grupoActivo()?'<p class="sub" id="avisoSub">Subiendo al grupo…</p>':''),
     botones:[{t:'Ver en la lista',cls:'pri',fn:()=>{fin();const tr=document.querySelector('tr[data-rid="'+CSS.escape(r.id)+'"]');if(tr)tr.scrollIntoView({behavior:'smooth',block:'center'})}},
              {t:'Escribir otro parte',fn:()=>{fin();window.scrollTo({top:0,behavior:'smooth'})}}]});
   if(grupoActivo())subirParte(r,true).then(ok=>{persist();const x=$('avisoSub');
@@ -849,7 +849,7 @@ function render(){
     const pend=modo==='grupo'&&!enG.has(r.id)?'<span class="pend">⏳ Pendiente de subir al grupo</span>':'';
     const sub=modo==='local'&&grupoActivo()?(r.subErr?'<span class="autor" style="color:var(--bad)">⚠ Sin subir al grupo</span>':(r.sub?'<span class="autor">👥 En el grupo</span>':'')):'';
     const acc=mio?`<button class="sm" onclick="edit('${r.id}')">Editar</button> <button class="sm dan" onclick="del('${r.id}')">Borrar</button>`:'';
-    return `<tr data-rid="${esc(r.id)}"${r.id===resaltar?' class="nuevo"':''}><td class="ck"><input type="checkbox" class="ck" data-id="${esc(r.id)}" ${sel.has(r.id)?'checked':''}></td><td class="nw" data-l="Fecha">${fES(r.fechaISO)}</td><td class="uni"><b>${esc(r.unidad)}</b>${aut}${r.hx?'<span class="hx">⏱ Horas extras</span>':''}${imp}${sub}${pend}</td><td data-l="Indicativos">${esc(r.indicativos.join(' / '))}</td><td class="nw" data-l="Hora">${esc(r.hi)} - ${esc(r.hf)}</td><td data-l="Lugar">${esc(r.lugar)}</td><td data-l="SIRE">${esc(r.sire)}</td><td class="txt"><div>${esc(r.actuacion)}</div>${filHtml}</td><td class="act nw">${acc}</td></tr>`;
+    return `<tr data-rid="${esc(r.id)}"${r.id===resaltar?' class="nuevo"':''}><td class="ck"><input type="checkbox" class="ck" data-id="${esc(r.id)}" ${sel.has(r.id)?'checked':''}></td><td class="nw" data-l="Fecha">${fES(r.fechaISO)}</td><td class="uni"><b>${esc(r.unidad)}</b>${aut}${r.hx?'<span class="hx">⏱ Horas extras</span>':''}${imp}${sub}${pend}</td><td data-l="NIP">${esc(r.indicativos.join(' / '))}</td><td class="nw" data-l="Hora">${esc(r.hi)} - ${esc(r.hf)}</td><td data-l="Lugar">${esc(r.lugar)}</td><td data-l="SIRE">${esc(r.sire)}</td><td class="txt"><div>${esc(r.actuacion)}</div>${filHtml}</td><td class="act nw">${acc}</td></tr>`;
   }).join('');
   $('tb').querySelectorAll('input.ck').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);render()});
 }
@@ -898,7 +898,7 @@ function openFichaPreview(){
         </div>
         <div class="ficha-grid">
           <div><span class="ficha-lbl">Unidad:</span> ${esc(r.unidad)}</div>
-          <div><span class="ficha-lbl">Indicativos:</span> ${esc(r.indicativos.join(' / '))}</div>
+          <div><span class="ficha-lbl">NIP:</span> ${esc(r.indicativos.join(' / '))}</div>
           <div><span class="ficha-lbl">SIRE:</span> ${esc(r.sire)}</div>
         </div>
         <div class="ficha-grid-2">
@@ -1293,7 +1293,7 @@ async function exportPDFraw(share){
 }
 function exportCSV(){
   const list=paraExportar();if(!list.length){toast('No hay actuaciones para exportar',1);return}
-  const h=['Fecha','Turno','Unidad','Indicativos','Hora inicio','Hora fin','Lugar','SIRE','Actuación','Personas filiadas','Horas extras'];
+  const h=['Fecha','Turno','Unidad','NIP','Hora inicio','Hora fin','Lugar','SIRE','Actuación','Personas filiadas','Horas extras'];
   const rows=list.map(r=>{
     const filStr=(r.filiados||[]).map((p,i)=>formatFiliadoTexto(p,i)).join(' // ');
     return [fES(r.fechaISO),'NOCHE',r.unidad,r.indicativos.join(' / '),r.hi,r.hf,r.lugar,r.sire,r.actuacion.replace(/\r?\n/g,' '),filStr,r.hx?'SÍ':''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';');
@@ -1306,7 +1306,7 @@ function exportCSV(){
 }
 function buildParteTxt(list){
   return ['PARTE OPERATIVO VALENCIA - TURNO: NOCHE','',...list.map((r,i)=>{
-    let line=`${i+1}. ${fES(r.fechaISO)} | Unidad ${r.unidad} | Indicativos ${r.indicativos.join(' / ')}\n   Hora: ${r.hi} - ${r.hf} | SIRE: ${r.sire}\n   Lugar: ${r.lugar}\n   Actuación: ${r.actuacion}`;
+    let line=`${i+1}. ${fES(r.fechaISO)} | Unidad ${r.unidad} | NIP ${r.indicativos.join(' / ')}\n   Hora: ${r.hi} - ${r.hf} | SIRE: ${r.sire}\n   Lugar: ${r.lugar}\n   Actuación: ${r.actuacion}`;
     if(r.hx)line+='\n   [X] GENERA HORAS EXTRAS';
     if(r.filiados&&r.filiados.length){
       line+='\n   '+r.filiados.map((p,idx)=>formatFiliadoTexto(p,idx)).join('\n   ');
@@ -1380,7 +1380,7 @@ function marcar(nombre,q){const tk=nk(q).split(' ').filter(t=>t&&!ENLACES.has(t)
 function sugerirCalles(){const q=$('calle').value,box=$('sugCalle');
   if(nk(q).replace(/ /g,'').length<2){box.classList.remove('on');return}
   const r=buscarCalles(q,10);
-  if(!r.length||(r.length===1&&r[0].c===q.trim())){box.classList.remove('on');return}
+  if(!r.length||r.some(v=>v.c===q.trim())){box.classList.remove('on');return}
   box.innerHTML=r.map(v=>`<button type="button" data-v="${esc(v.c)}"><span class="tip">${esc(v.t)}</span><span>${marcar(v.n,q)}</span></button>`).join('');
   box.scrollTop=0;box.classList.add('on')}
 $('calle').addEventListener('input',sugerirCalles);
@@ -1462,7 +1462,7 @@ $('gGen').onclick=()=>{if($('gClave').value&&!confirm('Si cambias la clave, deja
   $('gClave').value=[0,5,10,15].map(i=>[...b.slice(i,i+5)].map(x=>A[x%A.length]).join('')).join('-');$('gClave').type='text';$('gVer').textContent='Ocultar';toast('Clave creada: cópiala y pásasela a tus compañeros')};
 $('gCopiar').onclick=()=>{const v=$('gClave').value.trim();if(!v){toast('Primero escribe o genera una clave',1);return}copyText(v).then(()=>toast('Clave copiada')).catch(()=>showText('Copia la clave',v))};
 $('gGuardar').onclick=async()=>{const autor=$('gAutor').value.trim(),clave=$('gClave').value.trim(),url=($('gUrl').value.trim()||PARTES_URL_DEF).replace(/\/+$/,'');
-  if(!autor){toast('Escribe tu nombre o indicativo',1);$('gAutor').focus();return}
+  if(!autor){toast('Escribe tu nombre o NIP',1);$('gAutor').focus();return}
   if(clave.length<12){toast('La clave debe tener al menos 12 caracteres. Usa «Generar clave nueva»',1);return}
   if(!/^https:\/\//.test(url)){toast('La dirección del servidor debe empezar por https://',1);return}
   $('gEstado').textContent='Comprobando el servidor…';$('gGuardar').disabled=true;
@@ -1489,7 +1489,7 @@ $('fecha').value=today();
 $('hi').value=nowHM();
 setInds([]);
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-16h';
+const APP_VER='2026-12-16i';
 async function comprobarVersion(){try{
   const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
   const m=t.match(/const APP_VER='([^']+)'/);
