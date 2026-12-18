@@ -822,7 +822,9 @@ const turnoAhora=()=>nowHM()<'12:00'?addDays(today(),-1):today();
 const turnoTxt=d=>'Noche '+fES(d)+' (21:45 a 06:15 del '+fES(addDays(d,1))+')';
 let turnoElegido=turnoAhora();
 const clave=r=>(r.hi<'12:00'?'1':'0')+r.hi;
-const sorted=()=>[...recs].sort((a,b)=>turnoDe(a).localeCompare(turnoDe(b))||clave(a).localeCompare(clave(b)));
+const sorted=()=>[...recs].sort((a,b)=>turnoDe(a).localeCompare(turnoDe(b))
+  ||(modo==='grupo'?String(a.unidad||'').localeCompare(String(b.unidad||''),'es',{numeric:true})||String(a.autor||'').localeCompare(String(b.autor||''),'es'):0)
+  ||clave(a).localeCompare(clave(b)));
 function fillTurnos(){
   const set=new Set(recs.map(turnoDe));set.add(turnoAhora());
   const ds=[...set].sort().reverse();
