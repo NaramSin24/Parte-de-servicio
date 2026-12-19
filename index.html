@@ -1509,9 +1509,16 @@ $('hi').value=nowHM();
 setInds([]);
 /* Accidente de circulación: la casilla habilita el enlace a la app de croquis */
 function pintaAcc(){$('accLink').style.display=$('acc').checked?'flex':'none'}
-$('acc').onchange=pintaAcc;
+const ACC_TXT='Reclamación por siniestro vial. Se adjunta parte de accidentes.';
+$('acc').onchange=()=>{
+  pintaAcc();
+  const a=$('act'),v=a.value;
+  if($('acc').checked){if(!v.includes(ACC_TXT))a.value=v.trim()?v.replace(/\s+$/,'')+'\n'+ACC_TXT:ACC_TXT}
+  else if(v.includes(ACC_TXT)){a.value=v.replace(ACC_TXT,'').replace(/\n{2,}/g,'\n').trim()}
+  a.dispatchEvent(new Event('input',{bubbles:true}));
+};
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-19a';
+const APP_VER='2026-12-19b';
 async function comprobarVersion(){try{
   const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
   const m=t.match(/const APP_VER='([^']+)'/);
