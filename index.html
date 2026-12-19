@@ -443,6 +443,8 @@ tr.nuevo{outline:3px solid var(--ok)}
       <div class="hxbox"><label class="chk" for="hx"><input type="checkbox" id="hx" style="width:22px;height:22px;accent-color:#ff8a00"> Genera horas extras</label></div>
       <div class="hxbox"><label class="chk" for="acc"><input type="checkbox" id="acc" style="width:22px;height:22px;accent-color:#ff8a00"> 🚗 Accidente de circulación</label>
         <a id="accLink" href="https://naramsin24.github.io/Croquis/" target="_blank" rel="noopener" style="display:none;margin-top:10px;min-height:48px;align-items:center;justify-content:center;border-radius:10px;background:var(--ac);color:#fff;font-weight:700;text-decoration:none;font-size:15px">📐 Abrir croquis del accidente</a></div>
+      <div class="hxbox"><label class="chk" for="dil"><input type="checkbox" id="dil" style="width:22px;height:22px;accent-color:#ff8a00"> 📝 Diligencias de prevención</label>
+        <a id="dilLink" href="https://naramsin24.github.io/Diligencias/" target="_blank" rel="noopener" style="display:none;margin-top:10px;min-height:48px;align-items:center;justify-content:center;border-radius:10px;background:var(--ac);color:#fff;font-weight:700;text-decoration:none;font-size:15px">📝 Abrir diligencias de prevención</a></div>
 
       <div class="row saveBar">
         <button type="button" id="limpiar" class="fit">Limpiar</button>
@@ -704,7 +706,7 @@ function resetForm(keepDate){
   if(!keepDate)$('fecha').value=today();
   setUnidad('5-40');setInds([]);$('calle').value='';$('portal').value='';
   $('hi').value=nowHM();$('hf').value='';$('sire').value='';$('act').value='';
-  setFiliados([]);$('hx').checked=false;$('acc').checked=false;pintaAcc();
+  setFiliados([]);$('hx').checked=false;$('acc').checked=false;$('dil').checked=false;pintaAcc();
   fechaTocada=hiTocada=false;$('borradorAviso').classList.remove('on');
   document.querySelectorAll('.mal-campo').forEach(x=>x.classList.remove('mal-campo'));
 }
@@ -736,7 +738,7 @@ function construir(){
   const calle=$('calle').value.trim(),portal=$('portal').value.trim();
   const prevR=editId?(localRecs.find(x=>x.id===editId)||recs.find(x=>x.id===editId)):null;
   return {id:editId||('r'+Date.now()+Math.random().toString(36).slice(2,6)),fechaISO:$('fecha').value,ud:$('ud').value,unidad:getUnidad(),indicativos:getInds(),calle,portal,
-    lugar:portal?calle+', '+portal:calle,hi:$('hi').value,hf:$('hf').value||'--:--',sire:$('sire').value.trim()||'-',actuacion:$('act').value.trim(),filiados:getFiliados(),hx:$('hx').checked,acc:$('acc').checked,ts:Date.now(),autor:(prevR&&prevR.autor)||G.autor||'',dev:(prevR&&prevR.dev)||DEV};
+    lugar:portal?calle+', '+portal:calle,hi:$('hi').value,hf:$('hf').value||'--:--',sire:$('sire').value.trim()||'-',actuacion:$('act').value.trim(),filiados:getFiliados(),hx:$('hx').checked,acc:$('acc').checked,dil:$('dil').checked,ts:Date.now(),autor:(prevR&&prevR.autor)||G.autor||'',dev:(prevR&&prevR.dev)||DEV};
 }
 const noche=t=>'la noche del '+fES(t)+' al '+fES(addDays(t,1));
 function intentarGuardar(fechaOk){
@@ -776,7 +778,7 @@ $('ud').addEventListener('change',()=>{try{localStorage.setItem('parte_ud',$('ud
 
 /* ===== Borrador automático: lo escrito no se pierde aunque se cierre la app ===== */
 const BK=()=>key()+'_borrador';let tBor=null;
-const snapshot=()=>({fecha:$('fecha').value,ud:$('ud').value,unidad:getUnidad(),inds:getInds(),calle:$('calle').value,portal:$('portal').value,hi:$('hi').value,hf:$('hf').value,sire:$('sire').value,act:$('act').value,filiados:getFiliados(),hx:$('hx').checked,acc:$('acc').checked,ts:Date.now()});
+const snapshot=()=>({fecha:$('fecha').value,ud:$('ud').value,unidad:getUnidad(),inds:getInds(),calle:$('calle').value,portal:$('portal').value,hi:$('hi').value,hf:$('hf').value,sire:$('sire').value,act:$('act').value,filiados:getFiliados(),hx:$('hx').checked,acc:$('acc').checked,dil:$('dil').checked,ts:Date.now()});
 function escribirBorrador(){if(editId)return;try{if(formVacio())localStorage.removeItem(BK());else localStorage.setItem(BK(),JSON.stringify(snapshot()))}catch(e){}}
 function guardarBorrador(){clearTimeout(tBor);tBor=setTimeout(escribirBorrador,400)}
 function borrarBorrador(){clearTimeout(tBor);try{localStorage.removeItem(BK())}catch(e){}}
@@ -785,7 +787,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeo
 addEventListener('pagehide',()=>{clearTimeout(tBor);escribirBorrador()});
 function recuperarBorrador(){let b=null;try{b=JSON.parse(localStorage.getItem(BK()))}catch(e){}if(!b)return;
   $('fecha').value=b.fecha||today();if(b.ud)$('ud').value=b.ud;setUnidad(b.unidad||'5-40');setInds(b.inds||[]);$('calle').value=b.calle||'';$('portal').value=b.portal||'';
-  $('hi').value=b.hi||nowHM();$('hf').value=b.hf||'';$('sire').value=b.sire||'';$('act').value=b.act||'';setFiliados(b.filiados||[]);$('hx').checked=!!b.hx;$('acc').checked=!!b.acc;pintaAcc();
+  $('hi').value=b.hi||nowHM();$('hf').value=b.hf||'';$('sire').value=b.sire||'';$('act').value=b.act||'';setFiliados(b.filiados||[]);$('hx').checked=!!b.hx;$('acc').checked=!!b.acc;$('dil').checked=!!b.dil;pintaAcc();
   fechaTocada=hiTocada=true;$('borradorAviso').classList.add('on')}
 $('borradorDesc').onclick=()=>aviso({tipo:'warn',ico:'🗑',titulo:'¿Descartar este parte?',html:'Se borrará lo escrito y <b>no se guardará</b>.',
   botones:[{t:'No, quiero guardarlo',cls:'pri'},{t:'Sí, descartar',cls:'dan',fn:()=>{resetForm();borrarBorrador()}}]});
@@ -803,7 +805,7 @@ function edit(id){
   editId=id;$('fecha').value=r.fechaISO;if(r.ud)$('ud').value=r.ud;setUnidad(r.unidad);setInds(r.indicativos);
   $('calle').value=r.calle;$('portal').value=r.portal||'';$('hi').value=r.hi;$('hf').value=r.hf==='--:--'?'':r.hf;
   $('sire').value=r.sire==='-'?'':r.sire;$('act').value=r.actuacion;
-  setFiliados(r.filiados||[]);$('hx').checked=!!r.hx;$('acc').checked=!!r.acc;pintaAcc();
+  setFiliados(r.filiados||[]);$('hx').checked=!!r.hx;$('acc').checked=!!r.acc;$('dil').checked=!!r.dil;pintaAcc();
   $('edit').style.display='flex';$('save').textContent='Actualizar actuación';window.scrollTo({top:0,behavior:'smooth'});
 }
 let askCb=null;
@@ -1508,7 +1510,7 @@ $('fecha').value=today();
 $('hi').value=nowHM();
 setInds([]);
 /* Accidente de circulación: la casilla habilita el enlace a la app de croquis */
-function pintaAcc(){$('accLink').style.display=$('acc').checked?'flex':'none'}
+function pintaAcc(){$('accLink').style.display=$('acc').checked?'flex':'none';$('dilLink').style.display=$('dil').checked?'flex':'none'}
 const ACC_TXT='Reclamación por siniestro vial. Se adjunta parte de accidentes.';
 $('acc').onchange=()=>{
   pintaAcc();
@@ -1517,8 +1519,16 @@ $('acc').onchange=()=>{
   else if(v.includes(ACC_TXT)){a.value=v.replace(ACC_TXT,'').replace(/\n{2,}/g,'\n').trim()}
   a.dispatchEvent(new Event('input',{bubbles:true}));
 };
+const DIL_TXT='Se adjuntan diligencias de prevención.';
+$('dil').onchange=()=>{
+  pintaAcc();
+  const a=$('act'),v=a.value;
+  if($('dil').checked){if(!v.includes(DIL_TXT))a.value=v.trim()?v.replace(/\s+$/,'')+'\n'+DIL_TXT:DIL_TXT}
+  else if(v.includes(DIL_TXT)){a.value=v.replace(DIL_TXT,'').replace(/\n{2,}/g,'\n').trim()}
+  a.dispatchEvent(new Event('input',{bubbles:true}));
+};
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-19b';
+const APP_VER='2026-12-19c';
 async function comprobarVersion(){try{
   const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
   const m=t.match(/const APP_VER='([^']+)'/);
