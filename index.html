@@ -433,6 +433,7 @@ tr.nuevo{outline:3px solid var(--ok)}
       <!-- Opción debajo de actuación para añadir personas filiadas (botón a la izquierda) -->
       <div class="filiados-box">
         <label>Personas filiadas</label>
+        <div id="lectorEstado" style="font-size:12px;color:var(--mut)"></div>
         <div id="filiadosContainer"></div>
         <div class="filiados-actions-left">
           <button type="button" class="sm" id="addFiliado">+ Añadir persona filiada</button>
@@ -1554,7 +1555,18 @@ $('dil').onchange=()=>{
   a.dispatchEvent(new Event('input',{bubbles:true}));
 };
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-28';
+const APP_VER='2026-12-28b';
+/* Lector de documentos guardado en el móvil (sw.js) */
+if('serviceWorker' in navigator){
+  const est=t=>$('lectorEstado').textContent=t;
+  est('Guardando el lector de documentos…');
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    const w=reg.installing;
+    if(w)w.addEventListener('statechange',()=>{if(w.state==='redundant')est('El lector no se ha guardado. Abre la app con conexión.')});
+    return navigator.serviceWorker.ready;
+  }).then(()=>{est('✅ Lector guardado en este móvil');if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()})
+  .catch(()=>est('El lector no se ha guardado. Abre la app con conexión.'));
+}
 async function comprobarVersion(){try{
   const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
   const m=t.match(/const APP_VER='([^']+)'/);
