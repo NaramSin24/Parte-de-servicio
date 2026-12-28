@@ -538,6 +538,7 @@ tr.nuevo{outline:3px solid var(--ok)}
 <div id="aviso" class="modal"><div class="box"><div class="ico" id="avIco"></div><h3 id="avTit"></h3><div id="avTxt"></div><div class="btns" id="avBtns"></div></div></div>
 <div id="toast"></div>
 
+<script src="lector-doc.js?v=2026-12-28c"></script>
 <script>
 const $=id=>document.getElementById(id);
 const INDS=["29.860","29.845","21.583","21.056","21.024","22.957","21.125"];
@@ -591,6 +592,9 @@ function addFiliado(data={}){
       <span class="filiado-tag">Persona filiada</span>
       <button type="button" class="sm dan btn-del-fil">Quitar</button>
     </div>
+    <button type="button" class="btn-foto" style="width:100%;min-height:48px;margin:6px 0 2px">📷 Leer documento (foto)</button>
+    <input type="file" class="f-foto" accept="image/*" hidden>
+    <div class="f-aviso" style="display:none;font-size:13px;margin-top:4px;color:var(--mut)"></div>
     <label>Condición / Rol</label>
     <select class="f-rol">
       <option value="">-- Condición / Rol --</option>
@@ -615,8 +619,30 @@ function addFiliado(data={}){
   `;
   card.querySelector('.btn-del-fil').onclick=()=>{card.remove();renumberFiliados()};
   prepFnac(card);
+  prepFoto(card);
   $('filiadosContainer').appendChild(card);
   renumberFiliados();
+}
+/* Foto del documento → rellena nombre, número y fecha de nacimiento (lector-doc.js) */
+function prepFoto(card){
+  const btn=card.querySelector('.btn-foto'),inp=card.querySelector('.f-foto'),av=card.querySelector('.f-aviso');
+  const di=(t,color)=>{av.style.display='block';av.style.color=color||'var(--mut)';av.textContent=t};
+  btn.onclick=()=>inp.click();
+  inp.onchange=async()=>{
+    const file=inp.files[0];inp.value='';if(!file)return;
+    btn.disabled=true;di('Leyendo documento…');
+    try{
+      const r=await LectorDoc.leer(file,(i)=>di(i>1?'Probando de otra forma ('+i+')…':'Leyendo documento…'));
+      if(!r){di('No he podido leer las líneas <<<. Haz la foto más cerca, recta y sin reflejos.','var(--bad)');return}
+      if(r.nombre)card.querySelector('.f-nombre').value=r.nombre;
+      if(r.doc)card.querySelector('.f-doc').value=r.doc;
+      if(r.fnac){card.querySelector('.f-dd').value=fnacParte(r.fnac,2);card.querySelector('.f-mm').value=fnacParte(r.fnac,1);card.querySelector('.f-aa').value=fnacParte(r.fnac,0)}
+      card.querySelector('.f-nombre').dispatchEvent(new Event('input',{bubbles:true}));
+      const dudas=[!r.okDoc&&'el número',!r.okFnac&&'la fecha'].filter(Boolean);
+      di(dudas.length?'⚠️ Revisa '+dudas.join(' y ')+': no pasa la comprobación.':'✅ Leído. Comprueba el nombre (sin tildes).',dudas.length?'var(--bad)':'');
+    }catch(e){di('No se ha podido abrir el lector. Comprueba la conexión e inténtalo otra vez.','var(--bad)')}
+    finally{btn.disabled=false}
+  };
 }
 /* Fecha de nacimiento con teclado: DD → MM → AAAA (se guarda como AAAA-MM-DD, igual que antes) */
 function fnacParte(iso,i){const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[i+1]:''}
@@ -1528,7 +1554,7 @@ $('dil').onchange=()=>{
   a.dispatchEvent(new Event('input',{bubbles:true}));
 };
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-19c';
+const APP_VER='2026-12-28';
 async function comprobarVersion(){try{
   const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
   const m=t.match(/const APP_VER='([^']+)'/);
