@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Prueba del lector</title>
+<style>body{font:17px system-ui,sans-serif;background:#000;color:#fff;margin:0;padding:18px}button{width:100%;min-height:56px;font-size:18px;font-weight:700;background:#ff8a00;border:0;border-radius:12px}dl{border:2px solid #fff;border-radius:12px;padding:14px}dt{color:#aaa;font-size:13px}dd{margin:0 0 12px;font-size:20px}</style></head><body>
+<h2>Prueba del lector de documentos</h2><p>Foto del reverso del DNI/TIE o de la página de datos del pasaporte. Aquí no se guarda nada.</p>
+<button id="b">📷 Leer documento</button><input type="file" id="f" accept="image/*" hidden><p id="e"></p><dl id="r" hidden></dl>
+<script src="lector-doc.js?v=2026-12-28"></script>
+<script>
+const $=i=>document.getElementById(i);
+$('b').onclick=()=>$('f').click();
+$('f').onchange=async()=>{const file=$('f').files[0];$('f').value='';if(!file)return;$('r').hidden=true;$('b').disabled=true;const t=Date.now();
+try{const r=await LectorDoc.leer(file,i=>$('e').textContent='Leyendo… intento '+i);
+if(!r)$('e').textContent='No se han podido leer las líneas <<<.';else{$('e').textContent='Tiempo: '+((Date.now()-t)/1000).toFixed(1)+' s';$('r').innerHTML='';
+for(const [k,v] of [['Nombre',r.nombre],['Documento',r.doc+(r.okDoc?' ✅':' ⚠️ revisar')],['Fecha de nacimiento',r.fnac.split('-').reverse().join('/')+(r.okFnac?' ✅':' ⚠️ revisar')]]){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;$('r').append(a,b)}$('r').hidden=false}}
+catch(e){$('e').textContent='Error: '+e.message}finally{$('b').disabled=false}};
+</script></body></html>
