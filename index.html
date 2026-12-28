@@ -1555,17 +1555,17 @@ $('dil').onchange=()=>{
   a.dispatchEvent(new Event('input',{bubbles:true}));
 };
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-28b';
-/* Lector de documentos guardado en el móvil (sw.js) */
+const APP_VER='2026-12-28c';
+/* App y lector de documentos guardados en el móvil (sw.js) */
 if('serviceWorker' in navigator){
   const est=t=>$('lectorEstado').textContent=t;
-  est('Guardando el lector de documentos…');
+  est('Guardando la app para usarla sin conexión…');
   navigator.serviceWorker.register('sw.js').then(reg=>{
     const w=reg.installing;
-    if(w)w.addEventListener('statechange',()=>{if(w.state==='redundant')est('El lector no se ha guardado. Abre la app con conexión.')});
+    if(w)w.addEventListener('statechange',()=>{if(w.state==='redundant')est('No se ha guardado para usar sin conexión. Abre la app con cobertura.')});
     return navigator.serviceWorker.ready;
-  }).then(()=>{est('✅ Lector guardado en este móvil');if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()})
-  .catch(()=>est('El lector no se ha guardado. Abre la app con conexión.'));
+  }).then(()=>{est('✅ App y lector guardados en este móvil');if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()})
+  .catch(()=>est('No se ha guardado para usar sin conexión. Abre la app con cobertura.'));
 }
 async function comprobarVersion(){try{
   const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
