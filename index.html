@@ -593,8 +593,12 @@ function addFiliado(data={}){
       <span class="filiado-tag">Persona filiada</span>
       <button type="button" class="sm dan btn-del-fil">Quitar</button>
     </div>
-    <button type="button" class="btn-foto" style="width:100%;min-height:48px;margin:6px 0 2px">📷 Leer documento (foto)</button>
-    <input type="file" class="f-foto" accept="image/*" hidden>
+    <div style="display:flex;gap:8px;margin:6px 0 2px">
+      <button type="button" class="btn-foto" style="flex:2;min-height:48px">📷 Fotografiar documento</button>
+      <button type="button" class="btn-galeria" style="flex:1;min-height:48px">🖼 Galería</button>
+    </div>
+    <input type="file" class="f-foto" accept="image/*" capture="environment" hidden>
+    <input type="file" class="f-gal" accept="image/*" hidden>
     <div class="f-aviso" style="display:none;font-size:13px;margin-top:4px;color:var(--mut)"></div>
     <label>Condición / Rol</label>
     <select class="f-rol">
@@ -628,10 +632,11 @@ function addFiliado(data={}){
 function prepFoto(card){
   const btn=card.querySelector('.btn-foto'),inp=card.querySelector('.f-foto'),av=card.querySelector('.f-aviso');
   const di=(t,color)=>{av.style.display='block';av.style.color=color||'var(--mut)';av.textContent=t};
-  btn.onclick=()=>inp.click();
-  inp.onchange=async()=>{
-    const file=inp.files[0];inp.value='';if(!file)return;
-    btn.disabled=true;di('Leyendo documento…');
+  const gbtn=card.querySelector('.btn-galeria'),ginp=card.querySelector('.f-gal');
+  btn.onclick=()=>inp.click();gbtn.onclick=()=>ginp.click();
+  inp.onchange=ginp.onchange=async e=>{
+    const file=e.target.files[0];e.target.value='';if(!file)return;
+    btn.disabled=gbtn.disabled=true;di('Leyendo documento…');
     try{
       const r=await LectorDoc.leer(file,(i)=>di(i>1?'Probando de otra forma ('+i+')…':'Leyendo documento…'));
       if(!r){di('No he podido leer las líneas <<<. Haz la foto más cerca, recta y sin reflejos.','var(--bad)');return}
@@ -642,7 +647,7 @@ function prepFoto(card){
       const dudas=[!r.okDoc&&'el número',!r.okFnac&&'la fecha'].filter(Boolean);
       di(dudas.length?'⚠️ Revisa '+dudas.join(' y ')+': no pasa la comprobación.':'✅ Leído. Comprueba el nombre (sin tildes).',dudas.length?'var(--bad)':'');
     }catch(e){di('No se ha podido abrir el lector. Comprueba la conexión e inténtalo otra vez.','var(--bad)')}
-    finally{btn.disabled=false}
+    finally{btn.disabled=gbtn.disabled=false}
   };
 }
 /* Fecha de nacimiento con teclado: DD → MM → AAAA (se guarda como AAAA-MM-DD, igual que antes) */
@@ -1555,7 +1560,7 @@ $('dil').onchange=()=>{
   a.dispatchEvent(new Event('input',{bubbles:true}));
 };
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-28c';
+const APP_VER='2026-12-28d';
 /* App y lector de documentos guardados en el móvil (sw.js) */
 if('serviceWorker' in navigator){
   const est=t=>$('lectorEstado').textContent=t;
