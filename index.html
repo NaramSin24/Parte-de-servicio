@@ -1551,6 +1551,8 @@ $('acc').onchange=()=>{
   else if(v.includes(ACC_TXT)){a.value=v.replace(ACC_TXT,'').replace(/\n{2,}/g,'\n').trim()}
   a.dispatchEvent(new Event('input',{bubbles:true}));
 };
+/* Diligencias: el número SIRE del parte viaja tras la # (no se envía al servidor) */
+$('dilLink').addEventListener('click',()=>{const n=$('sire').value.trim();$('dilLink').href='https://naramsin24.github.io/Diligencias/'+(n?'#sire='+encodeURIComponent(n):'')});
 const DIL_TXT='Se adjuntan diligencias de prevención.';
 $('dil').onchange=()=>{
   pintaAcc();
@@ -1560,7 +1562,7 @@ $('dil').onchange=()=>{
   a.dispatchEvent(new Event('input',{bubbles:true}));
 };
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-28d';
+const APP_VER='2026-12-28e';
 /* App y lector de documentos guardados en el móvil (sw.js) */
 if('serviceWorker' in navigator){
   const est=t=>$('lectorEstado').textContent=t;
