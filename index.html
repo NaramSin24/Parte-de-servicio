@@ -1554,7 +1554,16 @@ $('acc').onchange=()=>{
   a.dispatchEvent(new Event('input',{bubbles:true}));
 };
 /* Diligencias: el número SIRE del parte viaja tras la # (no se envía al servidor) */
-$('dilLink').addEventListener('click',()=>{const n=$('sire').value.trim();$('dilLink').href='https://naramsin24.github.io/Diligencias/'+(n?'#sire='+encodeURIComponent(n):'')});
+let dilMsg=null;
+$('dilLink').addEventListener('click',e=>{
+  e.preventDefault();
+  const r=construir(),n=$('sire').value.trim().slice(0,30);
+  dilMsg={tipo:'dil-datos',t:Date.now(),datos:{id:editId||[r.fechaISO,r.hi,r.calle,r.portal].join('|'),sire:n,fecha:r.fechaISO,hora:r.hi,calle:r.calle,portal:r.portal}};
+  try{localStorage.setItem('dil_traspaso',JSON.stringify(dilMsg))}catch(e){}
+  setTimeout(()=>{try{localStorage.removeItem('dil_traspaso')}catch(e){}},300000);
+  window.open('https://naramsin24.github.io/Diligencias/'+(n?'#sire='+encodeURIComponent(n):'#prev'),'_blank');
+});
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.tipo==='dil-pide'&&dilMsg&&e.source)e.source.postMessage(dilMsg,e.origin)});
 const DIL_TXT='Se adjuntan diligencias de prevención.';
 /* Parte de Intervención: los datos se dejan en el móvil para que los recoja la app Diligencias */
 const PINT_TXT='Se adjunta Parte de Intervención.';
@@ -1583,7 +1592,7 @@ $('dil').onchange=()=>{
   a.dispatchEvent(new Event('input',{bubbles:true}));
 };
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-29b';
+const APP_VER='2026-12-29c';
 /* App y lector de documentos guardados en el móvil (sw.js) */
 if('serviceWorker' in navigator){
   const est=t=>$('lectorEstado').textContent=t;
