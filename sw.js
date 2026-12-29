@@ -2,7 +2,7 @@
    La app se pide siempre primero a internet (así llegan las versiones nuevas); la copia guardada solo se usa si no hay cobertura. */
 const CACHE='parte-lector-v1';
 const simd=WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]));
-const ARCHIVOS=['lector-doc.js?v=2026-12-28c','ocr/tesseract.min.js','ocr/worker.min.js','ocr/tesseract-core-'+(simd?'simd-':'')+'lstm.wasm.js','ocr/eng.traineddata.gz'];
+const ARCHIVOS=['lector-doc.js?v=2026-12-29','ocr/tesseract.min.js','ocr/worker.min.js','ocr/tesseract-core-'+(simd?'simd-':'')+'lstm.wasm.js','ocr/eng.traineddata.gz'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
   for(const f of ARCHIVOS)if(!await c.match(f))await c.add(f);

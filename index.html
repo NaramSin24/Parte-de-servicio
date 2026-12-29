@@ -539,7 +539,7 @@ tr.nuevo{outline:3px solid var(--ok)}
 <div id="aviso" class="modal"><div class="box"><div class="ico" id="avIco"></div><h3 id="avTit"></h3><div id="avTxt"></div><div class="btns" id="avBtns"></div></div></div>
 <div id="toast"></div>
 
-<script src="lector-doc.js?v=2026-12-28c"></script>
+<script src="lector-doc.js?v=2026-12-29"></script>
 <script>
 const $=id=>document.getElementById(id);
 const INDS=["29.860","29.845","21.583","21.056","21.024","22.957","21.125"];
@@ -1562,7 +1562,7 @@ $('dil').onchange=()=>{
   a.dispatchEvent(new Event('input',{bubbles:true}));
 };
 /* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del iPhone */
-const APP_VER='2026-12-28e';
+const APP_VER='2026-12-29';
 /* App y lector de documentos guardados en el móvil (sw.js) */
 if('serviceWorker' in navigator){
   const est=t=>$('lectorEstado').textContent=t;

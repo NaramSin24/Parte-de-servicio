@@ -22,11 +22,20 @@ function fecha(s,chk){
   return {iso:`${a}-${mm}-${dd}`,ok:ctrl(f)===+num(chk)};
 }
 function nombre(s){
-  /* los rellenos '<' del final a veces se leen como letras sueltas (K, L, C, E) */
-  s=let_(s).replace(/<[<KLCE]{3,}.*$/,'').replace(/<+$/,'');
-  const [ap,...no]=s.split('<<');
-  const limpia=t=>t.split('<').filter(Boolean).map(p=>p[0]+p.slice(1).toLowerCase()).join(' ');
-  return [limpia(no.join('<')),limpia(ap)].filter(Boolean).join(' ');
+  /* Los rellenos '<' se leen a veces como letras sueltas (K, L, C, E, S, X) */
+  const basura=t=>/^[KLCESX]+$/.test(t);
+  s=let_(s).replace(/[KLCE]*K[KLCE]*K[KLCE<]*$/,'').replace(/<+$/,'');
+  const i=s.indexOf('<<'),ap=i<0?s:s.slice(0,i),resto=i<0?'':s.slice(i+2);
+  const no=resto.split(/<<|K{3,}/)[0].split('<').filter(Boolean); /* tras el nombre solo hay relleno */
+  while(no.length>1&&basura(no[no.length-1]))no.pop();
+  if(no.length===1&&/^(.)\1*$/.test(no[0])&&basura(no[0]))no.pop();
+  const bonito=l=>l.filter(Boolean).map(p=>p[0]+p.slice(1).toLowerCase()).join(' ');
+  return [bonito(no),bonito(ap.split('<'))].filter(Boolean).join(' ');
+}
+/* El nombre no lleva dígito de control: gana la lectura que más se repite (a igualdad, la más corta) */
+function votar(lista){
+  const n={};for(const x of lista)if(x)n[x]=(n[x]||0)+1;
+  return Object.keys(n).sort((a,b)=>n[b]-n[a]||a.length-b.length)[0]||'';
 }
 function parseMRZ(texto){
   const L=texto.toUpperCase().split('\n').map(l=>l.replace(/[«‹]/g,'<').replace(/[^A-Z0-9<]/g,'')).filter(l=>l.length>=20);
@@ -157,21 +166,23 @@ async function leerDocumento(file,progreso,ver){
   for(const [an,bin] of [[1400,null],[1400,[30,.82]],[1100,[22,.86]],[1800,null]])
     for(const z of zonas.slice(0,4))for(const g of [0,Math.PI])pruebas.push(()=>recorte(img,z,g,an,bin));
   for(const [y,an] of [[.5,1600],[0,1800]])pruebas.push(()=>entera(img,y,an));
-  let mejor=null;const t0=Date.now();
+  let mejor=null,extra=0;const t0=Date.now(),nombres=[];
   for(let i=0;i<pruebas.length;i++){
     if(progreso)progreso(i+1,pruebas.length);
     const c=pruebas[i](),texto=(await w.recognize(c)).data.text,r=parseMRZ(texto);
     if(i===0&&ver)ver(c,zonas.length);
-    if(r){ /* se queda con lo mejor de cada intento: número y fecha que pasen la comprobación */
+    if(r){nombres.push(r.nombre); /* se queda con lo mejor de cada intento: número y fecha que pasen la comprobación */
       if(!mejor)mejor=r;
       else{if(r.okDoc&&!mejor.okDoc){mejor.doc=r.doc;mejor.okDoc=true}
         if(r.okFnac&&!mejor.okFnac){mejor.fnac=r.fnac;mejor.okFnac=true}
-        if(!mejor.fnac)mejor.fnac=r.fnac;
-        if(r.nombre.split(' ').length>mejor.nombre.split(' ').length&&r.okDoc&&r.okFnac)mejor.nombre=r.nombre}
+        if(!mejor.fnac)mejor.fnac=r.fnac}
       if(ver)ver(c,zonas.length)}
-    if(completo(mejor)||Date.now()-t0>30000)break;
+    /* con número y fecha correctos, unas lecturas más para contrastar el nombre */
+    if(completo(mejor)&&(++extra>4||nombres.filter(x=>x===votar(nombres)).length>=3))break;
+    if(Date.now()-t0>30000)break;
   }
   img.close&&img.close();
+  if(mejor)mejor.nombre=votar(nombres)||mejor.nombre;
   return mejor;
 }
 window.LectorDoc={leer:leerDocumento,parseMRZ};
